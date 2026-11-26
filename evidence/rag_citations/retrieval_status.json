@@ -1,0 +1,9 @@
+{
+  "status": "pending_credentials",
+  "checked_at": "2026-11-26T14:26:10.007047+00:00",
+  "reason": "GOOGLE_API_KEY / GEMINI_API_KEY is not configured in the environment or .env. Real Gemini embeddings and live semantic-retrieval evidence could not be produced.",
+  "live_gemini_integration_test": "tests/integration/rag/test_live_gemini.py is skipped without a key.",
+  "offline_smoke_report": "offline_pipeline_smoke.json",
+  "offline_smoke_warning": "The offline smoke report uses a deterministic lexical embedder, not Gemini. Do not cite it as live semantic retrieval.",
+  "how_to_complete": "Set GOOGLE_API_KEY in .env, then run: .venv/bin/python scripts/collect_phase2_evidence.py and .venv/bin/python -m pytest tests/integration/rag -m live -v"
+}

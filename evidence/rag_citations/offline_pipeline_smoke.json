@@ -1,0 +1,214 @@
+{
+  "generated_at": "2026-11-26T14:26:10.005682+00:00",
+  "embedding_provider": "evidence-lexical-smoke (NOT Gemini; deterministic offline smoke test)",
+  "min_score": 0.15,
+  "documents": [
+    {
+      "document_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_count": 6,
+      "chunk_count": 14,
+      "sections": [
+        "Computer Networks: A Concise Chapter",
+        "1.1 What Is a Computer Network?",
+        "1.2 The OSI Reference Model",
+        "1.3 The TCP/IP Model",
+        "1.4 IP Addressing and Subnetting",
+        "2.1 Routing Fundamentals",
+        "2.2 Distance Vector Routing",
+        "2.3 Link State Routing",
+        "2.4 Transport Layer: TCP and UDP",
+        "3.1 Application Layer Protocols",
+        "3.2 Domain Name System (DNS)",
+        "3.3 Hypertext Transfer Protocol (HTTP)",
+        "4.1 Network Security Basics",
+        "4.2 Chapter Summary"
+      ]
+    },
+    {
+      "document_id": "d8afb1a4-4512-4fb0-ae06-62390b68b4f1",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_count": 5,
+      "chunk_count": 11,
+      "sections": [
+        "Data Structures: Linear Structures and Trees",
+        "1.1 Arrays",
+        "1.2 Linked Lists",
+        "1.3 Stacks",
+        "1.4 Queues",
+        "2.1 Trees",
+        "2.2 Binary Search Trees",
+        "2.3 Tree Traversals",
+        "2.4 Complexity Summary",
+        "3.1 Hash Tables",
+        "3.2 Chapter Summary"
+      ]
+    }
+  ],
+  "vector_count": 25,
+  "duplicate_upload": {
+    "first_document_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4",
+    "second_document_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4",
+    "duplicate": true,
+    "chunk_count": 14,
+    "message": "Duplicate upload detected. The existing indexed document was reused.",
+    "vector_count_after_duplicate": 25
+  },
+  "scenarios": {
+    "relevant_question": {
+      "query": "What algorithm does OSPF use to compute shortest paths?",
+      "sufficient_evidence": true,
+      "reason": "1 passage(s) met the evidence threshold.",
+      "document_id": null,
+      "top_k": 4,
+      "min_score": 0.15,
+      "filters": {},
+      "citations": [
+        "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.3 Link State Routing]"
+      ],
+      "passages": [
+        {
+          "chunk_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4-p0003-c0007",
+          "document_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4",
+          "document_name": "Computer_Networks_Chapter.pdf",
+          "page_number": 3,
+          "section_name": "2.3 Link State Routing",
+          "score": 0.167481,
+          "distance": 0.832519,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.3 Link State Routing]",
+          "text": "2.3 Link State Routing\nLink state routing floods information about each router's local links to every router in an area. Each\nrouter then builds a complete topology map. Open Shortest Path First (OSPF) is a link state protocol,\nand it uses Dijkstra's shortest path first algorithm to compute the least-cost route to each destination.\nBorder Gateway Protocol (BGP) is a path-vector protocol used between autonomous systems on the\nInternet. BGP selects routes using path attributes and policy rather than a simple hop count.\nPage 3 of 6"
+        }
+      ]
+    },
+    "multiple_page_question": {
+      "query": "How does OSPF routing choose paths, and what port does DNS use?",
+      "sufficient_evidence": true,
+      "reason": "3 passage(s) met the evidence threshold.",
+      "document_id": null,
+      "top_k": 6,
+      "min_score": 0.15,
+      "filters": {},
+      "citations": [
+        "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.1 Routing Fundamentals]",
+        "[Source: Computer_Networks_Chapter.pdf, Page 6, Section: 4.2 Chapter Summary]",
+        "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]"
+      ],
+      "passages": [
+        {
+          "chunk_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4-p0003-c0005",
+          "document_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4",
+          "document_name": "Computer_Networks_Chapter.pdf",
+          "page_number": 3,
+          "section_name": "2.1 Routing Fundamentals",
+          "score": 0.249325,
+          "distance": 0.750675,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.1 Routing Fundamentals]",
+          "text": "2.1 Routing Fundamentals\nRouting is the process of selecting a path for a packet across one or more networks. A router\nmaintains a routing table and forwards each packet toward the destination network. Routing protocols\nexchange reachability information so that tables can be built automatically."
+        },
+        {
+          "chunk_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4-p0006-c0013",
+          "document_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4",
+          "document_name": "Computer_Networks_Chapter.pdf",
+          "page_number": 6,
+          "section_name": "4.2 Chapter Summary",
+          "score": 0.215614,
+          "distance": 0.784386,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 6, Section: 4.2 Chapter Summary]",
+          "text": "4.2 Chapter Summary\nKey ideas: networks connect devices through layered protocols; IP provides addressing and routing;\nTCP provides reliable transport while UDP provides lightweight datagrams; DNS resolves names and\nHTTP transfers web resources; routing protocols such as RIP, OSPF, and BGP build forwarding\ntables.\nKey terms: LAN, WAN, OSI, TCP/IP, IPv4, IPv6, subnet mask, router, RIP, OSPF, BGP, TCP, UDP,\nDNS, HTTP, HTTPS, TLS, firewall, intrusion detection system.\nPage 6 of 6"
+        },
+        {
+          "chunk_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4-p0005-c0010",
+          "document_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4",
+          "document_name": "Computer_Networks_Chapter.pdf",
+          "page_number": 5,
+          "section_name": "3.2 Domain Name System (DNS)",
+          "score": 0.202533,
+          "distance": 0.797467,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]",
+          "text": "3.2 Domain Name System (DNS)\nThe Domain Name System translates human-readable domain names such as www.example.com\ninto IP addresses. DNS primarily uses UDP port 53 for queries; TCP port 53 is used for large\nresponses and zone transfers. DNS servers are organized in a hierarchy of root, top-level domain,\nand authoritative servers."
+        }
+      ]
+    },
+    "insufficient_evidence": {
+      "query": "What is the boiling point of mercury?",
+      "sufficient_evidence": false,
+      "reason": "No retrieved passage met the evidence threshold (min_score=0.15; best score=0.067). The available material does not support an answer.",
+      "document_id": null,
+      "top_k": 4,
+      "min_score": 0.15,
+      "filters": {},
+      "citations": [],
+      "passages": []
+    },
+    "document_isolation_wrong_document": {
+      "query": "What is a binary search tree?",
+      "sufficient_evidence": false,
+      "reason": "No retrieved passage met the evidence threshold (min_score=0.15; best score=0.075). The available material does not support an answer.",
+      "document_id": "69d5cd56-328e-4aff-b87f-a0037d294cb4",
+      "top_k": 5,
+      "min_score": 0.15,
+      "filters": {},
+      "citations": [],
+      "passages": []
+    },
+    "document_isolation_right_document": {
+      "query": "What is a binary search tree?",
+      "sufficient_evidence": true,
+      "reason": "3 passage(s) met the evidence threshold.",
+      "document_id": "d8afb1a4-4512-4fb0-ae06-62390b68b4f1",
+      "top_k": 5,
+      "min_score": 0.15,
+      "filters": {},
+      "citations": [
+        "[Source: Data_Structures_Chapter.pdf, Page 3, Section: 2.2 Binary Search Trees]",
+        "[Source: Data_Structures_Chapter.pdf, Page 5, Section: 3.2 Chapter Summary]",
+        "[Source: Data_Structures_Chapter.pdf, Page 4, Section: 2.4 Complexity Summary]"
+      ],
+      "passages": [
+        {
+          "chunk_id": "d8afb1a4-4512-4fb0-ae06-62390b68b4f1-p0003-c0006",
+          "document_id": "d8afb1a4-4512-4fb0-ae06-62390b68b4f1",
+          "document_name": "Data_Structures_Chapter.pdf",
+          "page_number": 3,
+          "section_name": "2.2 Binary Search Trees",
+          "score": 0.568874,
+          "distance": 0.431126,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 3, Section: 2.2 Binary Search Trees]",
+          "text": "2.2 Binary Search Trees\nA binary tree is a tree in which each node has at most two children, called the left child and the right\nchild. A binary search tree (BST) adds an ordering rule: for every node, all values in the left subtree\nare smaller than the node value, and all values in the right subtree are larger.\nSearching in a balanced binary search tree takes O(log n) time because each comparison discards\nroughly half of the remaining nodes. In the worst case, an unbalanced BST degenerates into a linked\nlist and search takes O(n) time.\nPage 3 of 5"
+        },
+        {
+          "chunk_id": "d8afb1a4-4512-4fb0-ae06-62390b68b4f1-p0005-c0010",
+          "document_id": "d8afb1a4-4512-4fb0-ae06-62390b68b4f1",
+          "document_name": "Data_Structures_Chapter.pdf",
+          "page_number": 5,
+          "section_name": "3.2 Chapter Summary",
+          "score": 0.474763,
+          "distance": 0.525237,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 5, Section: 3.2 Chapter Summary]",
+          "text": "3.2 Chapter Summary\nLinear structures include arrays, linked lists, stacks, and queues. Trees add hierarchy, and binary\nsearch trees add ordering. Choosing a data structure requires balancing access time, update time,\nmemory overhead, and the ordering guarantees required by the application.\nKey terms: array, linked list, node, stack, LIFO, queue, FIFO, circular queue, tree, root, leaf, height,\nbinary tree, binary search tree, inorder, preorder, postorder, breadth-first search, hash table, collision,\nchaining, open addressing.\nPage 5 of 5"
+        },
+        {
+          "chunk_id": "d8afb1a4-4512-4fb0-ae06-62390b68b4f1-p0004-c0008",
+          "document_id": "d8afb1a4-4512-4fb0-ae06-62390b68b4f1",
+          "document_name": "Data_Structures_Chapter.pdf",
+          "page_number": 4,
+          "section_name": "2.4 Complexity Summary",
+          "score": 0.181429,
+          "distance": 0.818571,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 4, Section: 2.4 Complexity Summary]",
+          "text": "2.4 Complexity Summary\nArray index access is O(1); array insertion or deletion is O(n). Linked list search is O(n); insertion at a\nknown position is O(1). Stack push and pop are O(1). Queue enqueue and dequeue are O(1).\nBalanced BST search, insertion, and deletion are O(log n); an unbalanced BST can degrade to O(n).\nPage 4 of 5"
+        }
+      ]
+    }
+  },
+  "grounded_answer": {
+    "query": "What algorithm does OSPF use to compute shortest paths?",
+    "answer": "2.3 Link State Routing\nLink state routing floods information about each router's local links to every router in an area. Each\nrouter then builds a complete topology map. Open Shortest Path First (OSPF) is a link state protocol,\nand it uses Dijkstra's shortest path first algorithm to compute the least-cost route to each destination.\nBorder Gateway Protocol (BGP) is a path-vector protocol used between autonomous systems on the\nInternet. BGP selects routes using path attributes and policy rather than a simple hop count.\nPage 3 of 6\n[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.3 Link State Routing]",
+    "sufficient_evidence": true,
+    "reason": "1 passage(s) met the evidence threshold.",
+    "citations": [
+      "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.3 Link State Routing]"
+    ]
+  },
+  "disclaimer": "This is an offline smoke test with a deterministic lexical embedder. It exercises storage, filtering, retrieval thresholds, citations, and insufficient-evidence handling, but it is NOT a Gemini semantic-retrieval result. Live Gemini evidence is pending credentials."
+}

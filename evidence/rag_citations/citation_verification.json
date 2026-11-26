@@ -1,0 +1,317 @@
+{
+  "generated_at": "2026-11-26T14:26:09.892182+00:00",
+  "description": "Every citation below was derived from stored chunk metadata and checked against that same chunk. No page number or section was invented.",
+  "summary": {
+    "total": 34,
+    "verified": 34,
+    "failed": 0
+  },
+  "citations": [
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 1, Section: Computer Networks: A Concise Chapter]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 1,
+      "section_name": "Computer Networks: A Concise Chapter",
+      "chunk_id": "evidence-d0bffebc38e4-p0001-c0000",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 1, Section: 1.1 What Is a Computer Network?]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 1,
+      "section_name": "1.1 What Is a Computer Network?",
+      "chunk_id": "evidence-d0bffebc38e4-p0001-c0001",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 1, Section: 1.2 The OSI Reference Model]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 1,
+      "section_name": "1.2 The OSI Reference Model",
+      "chunk_id": "evidence-d0bffebc38e4-p0001-c0002",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.3 The TCP/IP Model]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 2,
+      "section_name": "1.3 The TCP/IP Model",
+      "chunk_id": "evidence-d0bffebc38e4-p0002-c0003",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.4 IP Addressing and Subnetting]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 2,
+      "section_name": "1.4 IP Addressing and Subnetting",
+      "chunk_id": "evidence-d0bffebc38e4-p0002-c0004",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.1 Routing Fundamentals]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 3,
+      "section_name": "2.1 Routing Fundamentals",
+      "chunk_id": "evidence-d0bffebc38e4-p0003-c0005",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.2 Distance Vector Routing]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 3,
+      "section_name": "2.2 Distance Vector Routing",
+      "chunk_id": "evidence-d0bffebc38e4-p0003-c0006",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.3 Link State Routing]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 3,
+      "section_name": "2.3 Link State Routing",
+      "chunk_id": "evidence-d0bffebc38e4-p0003-c0007",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 4,
+      "section_name": "2.4 Transport Layer: TCP and UDP",
+      "chunk_id": "evidence-d0bffebc38e4-p0004-c0008",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.1 Application Layer Protocols]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 5,
+      "section_name": "3.1 Application Layer Protocols",
+      "chunk_id": "evidence-d0bffebc38e4-p0005-c0009",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 5,
+      "section_name": "3.2 Domain Name System (DNS)",
+      "chunk_id": "evidence-d0bffebc38e4-p0005-c0010",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.3 Hypertext Transfer Protocol (HTTP)]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 5,
+      "section_name": "3.3 Hypertext Transfer Protocol (HTTP)",
+      "chunk_id": "evidence-d0bffebc38e4-p0005-c0011",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 6, Section: 4.1 Network Security Basics]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 6,
+      "section_name": "4.1 Network Security Basics",
+      "chunk_id": "evidence-d0bffebc38e4-p0006-c0012",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Computer_Networks_Chapter.pdf, Page 6, Section: 4.2 Chapter Summary]",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "page_number": 6,
+      "section_name": "4.2 Chapter Summary",
+      "chunk_id": "evidence-d0bffebc38e4-p0006-c0013",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 1, Section: Data Structures: Linear Structures and Trees]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 1,
+      "section_name": "Data Structures: Linear Structures and Trees",
+      "chunk_id": "evidence-fac04383b7a0-p0001-c0000",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 1, Section: 1.1 Arrays]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 1,
+      "section_name": "1.1 Arrays",
+      "chunk_id": "evidence-fac04383b7a0-p0001-c0001",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 1, Section: 1.2 Linked Lists]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 1,
+      "section_name": "1.2 Linked Lists",
+      "chunk_id": "evidence-fac04383b7a0-p0001-c0002",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 2, Section: 1.3 Stacks]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 2,
+      "section_name": "1.3 Stacks",
+      "chunk_id": "evidence-fac04383b7a0-p0002-c0003",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 2, Section: 1.4 Queues]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 2,
+      "section_name": "1.4 Queues",
+      "chunk_id": "evidence-fac04383b7a0-p0002-c0004",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 3, Section: 2.1 Trees]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 3,
+      "section_name": "2.1 Trees",
+      "chunk_id": "evidence-fac04383b7a0-p0003-c0005",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 3, Section: 2.2 Binary Search Trees]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 3,
+      "section_name": "2.2 Binary Search Trees",
+      "chunk_id": "evidence-fac04383b7a0-p0003-c0006",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 4, Section: 2.3 Tree Traversals]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 4,
+      "section_name": "2.3 Tree Traversals",
+      "chunk_id": "evidence-fac04383b7a0-p0004-c0007",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 4, Section: 2.4 Complexity Summary]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 4,
+      "section_name": "2.4 Complexity Summary",
+      "chunk_id": "evidence-fac04383b7a0-p0004-c0008",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 5, Section: 3.1 Hash Tables]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 5,
+      "section_name": "3.1 Hash Tables",
+      "chunk_id": "evidence-fac04383b7a0-p0005-c0009",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Data_Structures_Chapter.pdf, Page 5, Section: 3.2 Chapter Summary]",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "page_number": 5,
+      "section_name": "3.2 Chapter Summary",
+      "chunk_id": "evidence-fac04383b7a0-p0005-c0010",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: Conflicting Statements: Transport Protocols]",
+      "document_id": "evidence-8af2c4cdceb5",
+      "document_name": "Conflicting_Statements_Networking.pdf",
+      "page_number": 1,
+      "section_name": "Conflicting Statements: Transport Protocols",
+      "chunk_id": "evidence-8af2c4cdceb5-p0001-c0000",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: 1.1 Statement Set A]",
+      "document_id": "evidence-8af2c4cdceb5",
+      "document_name": "Conflicting_Statements_Networking.pdf",
+      "page_number": 1,
+      "section_name": "1.1 Statement Set A",
+      "chunk_id": "evidence-8af2c4cdceb5-p0001-c0001",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.1 Statement Set B]",
+      "document_id": "evidence-8af2c4cdceb5",
+      "document_name": "Conflicting_Statements_Networking.pdf",
+      "page_number": 2,
+      "section_name": "2.1 Statement Set B",
+      "chunk_id": "evidence-8af2c4cdceb5-p0002-c0002",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.2 Contradiction Note]",
+      "document_id": "evidence-8af2c4cdceb5",
+      "document_name": "Conflicting_Statements_Networking.pdf",
+      "page_number": 2,
+      "section_name": "2.2 Contradiction Note",
+      "chunk_id": "evidence-8af2c4cdceb5-p0002-c0003",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Insufficient_Evidence_Computing.pdf, Page 1, Section: Computing Fundamentals: A Short Overview]",
+      "document_id": "evidence-2abe4fc53179",
+      "document_name": "Insufficient_Evidence_Computing.pdf",
+      "page_number": 1,
+      "section_name": "Computing Fundamentals: A Short Overview",
+      "chunk_id": "evidence-2abe4fc53179-p0001-c0000",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Insufficient_Evidence_Computing.pdf, Page 1, Section: 1.1 What Is a Computer?]",
+      "document_id": "evidence-2abe4fc53179",
+      "document_name": "Insufficient_Evidence_Computing.pdf",
+      "page_number": 1,
+      "section_name": "1.1 What Is a Computer?",
+      "chunk_id": "evidence-2abe4fc53179-p0001-c0001",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Insufficient_Evidence_Computing.pdf, Page 1, Section: 1.2 Hardware and Software]",
+      "document_id": "evidence-2abe4fc53179",
+      "document_name": "Insufficient_Evidence_Computing.pdf",
+      "page_number": 1,
+      "section_name": "1.2 Hardware and Software",
+      "chunk_id": "evidence-2abe4fc53179-p0001-c0002",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Insufficient_Evidence_Computing.pdf, Page 2, Section: 2.1 Programming Fundamentals]",
+      "document_id": "evidence-2abe4fc53179",
+      "document_name": "Insufficient_Evidence_Computing.pdf",
+      "page_number": 2,
+      "section_name": "2.1 Programming Fundamentals",
+      "chunk_id": "evidence-2abe4fc53179-p0002-c0003",
+      "verified": true
+    },
+    {
+      "citation": "[Source: Insufficient_Evidence_Computing.pdf, Page 2, Section: 2.2 Algorithms and Complexity]",
+      "document_id": "evidence-2abe4fc53179",
+      "document_name": "Insufficient_Evidence_Computing.pdf",
+      "page_number": 2,
+      "section_name": "2.2 Algorithms and Complexity",
+      "chunk_id": "evidence-2abe4fc53179-p0002-c0004",
+      "verified": true
+    }
+  ]
+}

@@ -1,0 +1,509 @@
+{
+  "generated_at": "2026-11-26T14:26:09.892176+00:00",
+  "phase": 2,
+  "description": "Real PyMuPDF extraction and page-aware chunking of the committed sample PDFs. No embedding provider was used for this report.",
+  "chunk_size": 900,
+  "chunk_overlap": 150,
+  "summary": {
+    "documents": 4,
+    "total_pages": 15,
+    "total_chunks": 34,
+    "citations_verified": 34,
+    "citations_total": 34
+  },
+  "documents": [
+    {
+      "sample_path": "sample_documents/networks/Computer_Networks_Chapter.pdf",
+      "document_id": "evidence-d0bffebc38e4",
+      "document_name": "Computer_Networks_Chapter.pdf",
+      "sha256": "d0bffebc38e4a968f3224788ed756637263074e362275fc0a25e782a12c212ad",
+      "file_size_bytes": 14233,
+      "page_count": 6,
+      "text_page_count": 6,
+      "empty_pages": [],
+      "image_only_pages": [],
+      "pdf_metadata": {
+        "title": "Computer Networks: A Concise Chapter",
+        "author": "EduAgent Sample Content",
+        "subject": "Computer Networks",
+        "keywords": "EduAgent, RAG, sample, educational",
+        "creator": "EduAgent scripts/generate_sample_pdfs.py",
+        "producer": "PyMuPDF"
+      },
+      "sections": [
+        "Computer Networks: A Concise Chapter",
+        "1.1 What Is a Computer Network?",
+        "1.2 The OSI Reference Model",
+        "1.3 The TCP/IP Model",
+        "1.4 IP Addressing and Subnetting",
+        "2.1 Routing Fundamentals",
+        "2.2 Distance Vector Routing",
+        "2.3 Link State Routing",
+        "2.4 Transport Layer: TCP and UDP",
+        "3.1 Application Layer Protocols",
+        "3.2 Domain Name System (DNS)",
+        "3.3 Hypertext Transfer Protocol (HTTP)",
+        "4.1 Network Security Basics",
+        "4.2 Chapter Summary"
+      ],
+      "chunk_count": 14,
+      "chunks_per_page": {
+        "1": 3,
+        "2": 2,
+        "3": 3,
+        "4": 1,
+        "5": 3,
+        "6": 2
+      },
+      "chunks": [
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0001-c0000",
+          "chunk_index": 0,
+          "page_number": 1,
+          "section_name": "Computer Networks: A Concise Chapter",
+          "char_start": 0,
+          "char_end": 89,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 1, Section: Computer Networks: A Concise Chapter]",
+          "chunk_text": "Computer Networks: A Concise Chapter\nOriginal sample material for EduAgent RAG evaluation"
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0001-c0001",
+          "chunk_index": 1,
+          "page_number": 1,
+          "section_name": "1.1 What Is a Computer Network?",
+          "char_start": 90,
+          "char_end": 566,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 1, Section: 1.1 What Is a Computer Network?]",
+          "chunk_text": "1.1 What Is a Computer Network?\nA computer network is a set of interconnected devices that exchange data using shared\ncommunication protocols. Nodes can be computers, servers, switches, routers, or mobile devices.\nLinks may be wired or wireless.\nNetworks are commonly classified by scale. A local area network (LAN) covers a building or campus.\nA metropolitan area network (MAN) covers a city. A wide area network (WAN) spans countries. The\nInternet is the largest public WAN."
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0001-c0002",
+          "chunk_index": 2,
+          "page_number": 1,
+          "section_name": "1.2 The OSI Reference Model",
+          "char_start": 567,
+          "char_end": 1084,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 1, Section: 1.2 The OSI Reference Model]",
+          "chunk_text": "1.2 The OSI Reference Model\nThe OSI reference model organizes network communication into seven layers: physical, data link,\nnetwork, transport, session, presentation, and application. Each layer provides services to the layer\nabove it and uses services from the layer below it.\nThe physical layer transmits bits over a medium. The data link layer frames bits and handles local\ndelivery. The network layer routes packets between networks. The transport layer provides end-to-end\ndelivery between processes.\nPage 1 of 6"
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0002-c0003",
+          "chunk_index": 3,
+          "page_number": 2,
+          "section_name": "1.3 The TCP/IP Model",
+          "char_start": 0,
+          "char_end": 242,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.3 The TCP/IP Model]",
+          "chunk_text": "1.3 The TCP/IP Model\nThe TCP/IP model has four layers: network access, internet, transport, and application. It is the\npractical model used by the Internet. The internet layer uses the Internet Protocol (IP) to route packets\nbetween networks."
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0002-c0004",
+          "chunk_index": 4,
+          "page_number": 2,
+          "section_name": "1.4 IP Addressing and Subnetting",
+          "char_start": 243,
+          "char_end": 936,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.4 IP Addressing and Subnetting]",
+          "chunk_text": "1.4 IP Addressing and Subnetting\nAn IPv4 address is 32 bits long and is written as four decimal octets, such as 192.168.1.10. An IPv6\naddress is 128 bits long and is written in hexadecimal groups separated by colons.\nA subnet mask separates the network portion of an address from the host portion. In the prefix\n192.168.1.0/24, the first 24 bits identify the network and the remaining 8 bits identify hosts. This prefix\nprovides 254 usable host addresses because the all-zero and all-one host values are reserved.\nPrivate IPv4 ranges are 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16. These addresses are not\nrouted on the public Internet without network address translation (NAT).\nPage 2 of 6"
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0003-c0005",
+          "chunk_index": 5,
+          "page_number": 3,
+          "section_name": "2.1 Routing Fundamentals",
+          "char_start": 0,
+          "char_end": 296,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.1 Routing Fundamentals]",
+          "chunk_text": "2.1 Routing Fundamentals\nRouting is the process of selecting a path for a packet across one or more networks. A router\nmaintains a routing table and forwards each packet toward the destination network. Routing protocols\nexchange reachability information so that tables can be built automatically."
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0003-c0006",
+          "chunk_index": 6,
+          "page_number": 3,
+          "section_name": "2.2 Distance Vector Routing",
+          "char_start": 297,
+          "char_end": 629,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.2 Distance Vector Routing]",
+          "chunk_text": "2.2 Distance Vector Routing\nDistance vector routing shares a vector of distances to known destinations with directly connected\nneighbors. The Routing Information Protocol (RIP) is a classic distance vector protocol. RIP measures\ndistance in hop count and treats a hop count of 16 as infinity, so a RIP route can use at most 15 hops."
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0003-c0007",
+          "chunk_index": 7,
+          "page_number": 3,
+          "section_name": "2.3 Link State Routing",
+          "char_start": 630,
+          "char_end": 1164,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.3 Link State Routing]",
+          "chunk_text": "2.3 Link State Routing\nLink state routing floods information about each router's local links to every router in an area. Each\nrouter then builds a complete topology map. Open Shortest Path First (OSPF) is a link state protocol,\nand it uses Dijkstra's shortest path first algorithm to compute the least-cost route to each destination.\nBorder Gateway Protocol (BGP) is a path-vector protocol used between autonomous systems on the\nInternet. BGP selects routes using path attributes and policy rather than a simple hop count.\nPage 3 of 6"
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0004-c0008",
+          "chunk_index": 8,
+          "page_number": 4,
+          "section_name": "2.4 Transport Layer: TCP and UDP",
+          "char_start": 0,
+          "char_end": 779,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]",
+          "chunk_text": "2.4 Transport Layer: TCP and UDP\nThe transport layer provides end-to-end communication between processes. Port numbers identify the\nsending and receiving application endpoints.\nThe Transmission Control Protocol (TCP) is connection-oriented and reliable. It establishes a\nconnection with a three-way handshake: the client sends SYN, the server replies SYN-ACK, and the\nclient sends ACK. TCP uses sequence numbers, acknowledgements, and retransmission to provide\nreliable, ordered delivery.\nThe User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or\nduplicate suppression. UDP has lower overhead and is used by applications such as DNS queries,\nstreaming, and online games where timeliness may matter more than perfect reliability.\nPage 4 of 6"
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0005-c0009",
+          "chunk_index": 9,
+          "page_number": 5,
+          "section_name": "3.1 Application Layer Protocols",
+          "char_start": 0,
+          "char_end": 234,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.1 Application Layer Protocols]",
+          "chunk_text": "3.1 Application Layer Protocols\nApplication layer protocols define how user applications exchange data. Common examples include\nDNS for name resolution, HTTP for web content, SMTP for email submission, and SSH for secure\nremote login."
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0005-c0010",
+          "chunk_index": 10,
+          "page_number": 5,
+          "section_name": "3.2 Domain Name System (DNS)",
+          "char_start": 235,
+          "char_end": 567,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]",
+          "chunk_text": "3.2 Domain Name System (DNS)\nThe Domain Name System translates human-readable domain names such as www.example.com\ninto IP addresses. DNS primarily uses UDP port 53 for queries; TCP port 53 is used for large\nresponses and zone transfers. DNS servers are organized in a hierarchy of root, top-level domain,\nand authoritative servers."
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0005-c0011",
+          "chunk_index": 11,
+          "page_number": 5,
+          "section_name": "3.3 Hypertext Transfer Protocol (HTTP)",
+          "char_start": 568,
+          "char_end": 859,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.3 Hypertext Transfer Protocol (HTTP)]",
+          "chunk_text": "3.3 Hypertext Transfer Protocol (HTTP)\nHTTP is a request-response protocol for transferring web resources. HTTP uses TCP port 80 by\ndefault. HTTPS is HTTP carried over TLS and uses TCP port 443 by default. TLS provides\nconfidentiality and integrity between the client and server.\nPage 5 of 6"
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0006-c0012",
+          "chunk_index": 12,
+          "page_number": 6,
+          "section_name": "4.1 Network Security Basics",
+          "char_start": 0,
+          "char_end": 319,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 6, Section: 4.1 Network Security Basics]",
+          "chunk_text": "4.1 Network Security Basics\nA firewall filters traffic according to rules about addresses, ports, and protocols. An intrusion detection\nsystem (IDS) monitors traffic for suspicious patterns and raises alerts. Encryption protects data\nconfidentiality, while authentication verifies the identity of communicating parties."
+        },
+        {
+          "chunk_id": "evidence-d0bffebc38e4-p0006-c0013",
+          "chunk_index": 13,
+          "page_number": 6,
+          "section_name": "4.2 Chapter Summary",
+          "char_start": 320,
+          "char_end": 801,
+          "citation": "[Source: Computer_Networks_Chapter.pdf, Page 6, Section: 4.2 Chapter Summary]",
+          "chunk_text": "4.2 Chapter Summary\nKey ideas: networks connect devices through layered protocols; IP provides addressing and routing;\nTCP provides reliable transport while UDP provides lightweight datagrams; DNS resolves names and\nHTTP transfers web resources; routing protocols such as RIP, OSPF, and BGP build forwarding\ntables.\nKey terms: LAN, WAN, OSI, TCP/IP, IPv4, IPv6, subnet mask, router, RIP, OSPF, BGP, TCP, UDP,\nDNS, HTTP, HTTPS, TLS, firewall, intrusion detection system.\nPage 6 of 6"
+        }
+      ]
+    },
+    {
+      "sample_path": "sample_documents/data_structures/Data_Structures_Chapter.pdf",
+      "document_id": "evidence-fac04383b7a0",
+      "document_name": "Data_Structures_Chapter.pdf",
+      "sha256": "fac04383b7a09a0eca72144f546de627fe581aed6289cf1de1b8739eb350d4ee",
+      "file_size_bytes": 10936,
+      "page_count": 5,
+      "text_page_count": 5,
+      "empty_pages": [],
+      "image_only_pages": [],
+      "pdf_metadata": {
+        "title": "Data Structures: Linear Structures and Trees",
+        "author": "EduAgent Sample Content",
+        "subject": "Data Structures",
+        "keywords": "EduAgent, RAG, sample, educational",
+        "creator": "EduAgent scripts/generate_sample_pdfs.py",
+        "producer": "PyMuPDF"
+      },
+      "sections": [
+        "Data Structures: Linear Structures and Trees",
+        "1.1 Arrays",
+        "1.2 Linked Lists",
+        "1.3 Stacks",
+        "1.4 Queues",
+        "2.1 Trees",
+        "2.2 Binary Search Trees",
+        "2.3 Tree Traversals",
+        "2.4 Complexity Summary",
+        "3.1 Hash Tables",
+        "3.2 Chapter Summary"
+      ],
+      "chunk_count": 11,
+      "chunks_per_page": {
+        "1": 3,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 2
+      },
+      "chunks": [
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0001-c0000",
+          "chunk_index": 0,
+          "page_number": 1,
+          "section_name": "Data Structures: Linear Structures and Trees",
+          "char_start": 0,
+          "char_end": 97,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 1, Section: Data Structures: Linear Structures and Trees]",
+          "chunk_text": "Data Structures: Linear Structures and Trees\nOriginal sample material for EduAgent RAG evaluation"
+        },
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0001-c0001",
+          "chunk_index": 1,
+          "page_number": 1,
+          "section_name": "1.1 Arrays",
+          "char_start": 98,
+          "char_end": 419,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 1, Section: 1.1 Arrays]",
+          "chunk_text": "1.1 Arrays\nAn array stores a fixed-size sequence of elements in contiguous memory. Because the address of\neach element can be computed from its index, reading or writing an element by index takes O(1) time.\nInserting or deleting an element in the middle of an array takes O(n) time because later elements must\nbe shifted."
+        },
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0001-c0002",
+          "chunk_index": 2,
+          "page_number": 1,
+          "section_name": "1.2 Linked Lists",
+          "char_start": 420,
+          "char_end": 911,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 1, Section: 1.2 Linked Lists]",
+          "chunk_text": "1.2 Linked Lists\nA linked list stores elements in nodes. Each node contains a value and a reference to the next node.\nA singly linked list supports O(1) insertion at the head, while searching for a value takes O(n) time\nbecause nodes are visited sequentially.\nA doubly linked list also stores a reference to the previous node, which allows backward traversal and\nO(1) removal when a reference to the node is already known. The trade-off is extra memory for the\nbackward pointers.\nPage 1 of 5"
+        },
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0002-c0003",
+          "chunk_index": 3,
+          "page_number": 2,
+          "section_name": "1.3 Stacks",
+          "char_start": 0,
+          "char_end": 281,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 2, Section: 1.3 Stacks]",
+          "chunk_text": "1.3 Stacks\nA stack is a last-in, first-out (LIFO) collection. The push operation adds an element to the top, and the\npop operation removes the most recently added element. Stacks are used for function call\nmanagement, expression evaluation, undo operations, and depth-first search."
+        },
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0002-c0004",
+          "chunk_index": 4,
+          "page_number": 2,
+          "section_name": "1.4 Queues",
+          "char_start": 282,
+          "char_end": 750,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 2, Section: 1.4 Queues]",
+          "chunk_text": "1.4 Queues\nA queue is a first-in, first-out (FIFO) collection. Enqueue adds an element at the rear, and dequeue\nremoves an element from the front. Queues are used for breadth-first search, printer scheduling, and\nproducer-consumer buffering.\nA circular queue reuses array positions by wrapping the rear index back to the start. This avoids\nwasting space after many dequeues. A deque is a double-ended queue that supports insertion and\nremoval at both ends.\nPage 2 of 5"
+        },
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0003-c0005",
+          "chunk_index": 5,
+          "page_number": 3,
+          "section_name": "2.1 Trees",
+          "char_start": 0,
+          "char_end": 282,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 3, Section: 2.1 Trees]",
+          "chunk_text": "2.1 Trees\nA tree is a hierarchical data structure made of nodes connected by edges. The topmost node is the\nroot. A node with no children is a leaf. The depth of a node is the number of edges from the root to\nthat node, and the height of a tree is the maximum depth among its nodes."
+        },
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0003-c0006",
+          "chunk_index": 6,
+          "page_number": 3,
+          "section_name": "2.2 Binary Search Trees",
+          "char_start": 283,
+          "char_end": 837,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 3, Section: 2.2 Binary Search Trees]",
+          "chunk_text": "2.2 Binary Search Trees\nA binary tree is a tree in which each node has at most two children, called the left child and the right\nchild. A binary search tree (BST) adds an ordering rule: for every node, all values in the left subtree\nare smaller than the node value, and all values in the right subtree are larger.\nSearching in a balanced binary search tree takes O(log n) time because each comparison discards\nroughly half of the remaining nodes. In the worst case, an unbalanced BST degenerates into a linked\nlist and search takes O(n) time.\nPage 3 of 5"
+        },
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0004-c0007",
+          "chunk_index": 7,
+          "page_number": 4,
+          "section_name": "2.3 Tree Traversals",
+          "char_start": 0,
+          "char_end": 507,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 4, Section: 2.3 Tree Traversals]",
+          "chunk_text": "2.3 Tree Traversals\nDepth-first traversal visits a tree by following one branch as far as possible before backtracking.\nInorder traversal visits the left subtree, then the node, then the right subtree; for a BST it produces\nvalues in sorted order. Preorder visits the node before its subtrees, and postorder visits the node after\nboth subtrees.\nBreadth-first traversal, also called level-order traversal, visits all nodes at one depth before moving to\nthe next depth. It is usually implemented with a queue."
+        },
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0004-c0008",
+          "chunk_index": 8,
+          "page_number": 4,
+          "section_name": "2.4 Complexity Summary",
+          "char_start": 508,
+          "char_end": 837,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 4, Section: 2.4 Complexity Summary]",
+          "chunk_text": "2.4 Complexity Summary\nArray index access is O(1); array insertion or deletion is O(n). Linked list search is O(n); insertion at a\nknown position is O(1). Stack push and pop are O(1). Queue enqueue and dequeue are O(1).\nBalanced BST search, insertion, and deletion are O(log n); an unbalanced BST can degrade to O(n).\nPage 4 of 5"
+        },
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0005-c0009",
+          "chunk_index": 9,
+          "page_number": 5,
+          "section_name": "3.1 Hash Tables",
+          "char_start": 0,
+          "char_end": 346,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 5, Section: 3.1 Hash Tables]",
+          "chunk_text": "3.1 Hash Tables\nA hash table maps keys to values using a hash function. With a good hash function and a low load\nfactor, average-case lookup, insertion, and deletion take O(1) time. Collisions occur when two keys\nmap to the same bucket. Chaining stores colliding entries in a linked structure, while open addressing\nprobes for another empty slot."
+        },
+        {
+          "chunk_id": "evidence-fac04383b7a0-p0005-c0010",
+          "chunk_index": 10,
+          "page_number": 5,
+          "section_name": "3.2 Chapter Summary",
+          "char_start": 347,
+          "char_end": 890,
+          "citation": "[Source: Data_Structures_Chapter.pdf, Page 5, Section: 3.2 Chapter Summary]",
+          "chunk_text": "3.2 Chapter Summary\nLinear structures include arrays, linked lists, stacks, and queues. Trees add hierarchy, and binary\nsearch trees add ordering. Choosing a data structure requires balancing access time, update time,\nmemory overhead, and the ordering guarantees required by the application.\nKey terms: array, linked list, node, stack, LIFO, queue, FIFO, circular queue, tree, root, leaf, height,\nbinary tree, binary search tree, inorder, preorder, postorder, breadth-first search, hash table, collision,\nchaining, open addressing.\nPage 5 of 5"
+        }
+      ]
+    },
+    {
+      "sample_path": "sample_documents/conflicting/Conflicting_Statements_Networking.pdf",
+      "document_id": "evidence-8af2c4cdceb5",
+      "document_name": "Conflicting_Statements_Networking.pdf",
+      "sha256": "8af2c4cdceb54cd1837adb6a95782585c92d8fbd4d2121633159ccc484e4e4d8",
+      "file_size_bytes": 4936,
+      "page_count": 2,
+      "text_page_count": 2,
+      "empty_pages": [],
+      "image_only_pages": [],
+      "pdf_metadata": {
+        "title": "Conflicting Statements: Transport Protocols",
+        "author": "EduAgent Sample Content",
+        "subject": "Networking Conflict Test",
+        "keywords": "EduAgent, RAG, sample, educational",
+        "creator": "EduAgent scripts/generate_sample_pdfs.py",
+        "producer": "PyMuPDF"
+      },
+      "sections": [
+        "Conflicting Statements: Transport Protocols",
+        "1.1 Statement Set A",
+        "2.1 Statement Set B",
+        "2.2 Contradiction Note"
+      ],
+      "chunk_count": 4,
+      "chunks_per_page": {
+        "1": 2,
+        "2": 2
+      },
+      "chunks": [
+        {
+          "chunk_id": "evidence-8af2c4cdceb5-p0001-c0000",
+          "chunk_index": 0,
+          "page_number": 1,
+          "section_name": "Conflicting Statements: Transport Protocols",
+          "char_start": 0,
+          "char_end": 109,
+          "citation": "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: Conflicting Statements: Transport Protocols]",
+          "chunk_text": "Conflicting Statements: Transport Protocols\nDeliberately contradictory sample for conflict-resolution testing"
+        },
+        {
+          "chunk_id": "evidence-8af2c4cdceb5-p0001-c0001",
+          "chunk_index": 1,
+          "page_number": 1,
+          "section_name": "1.1 Statement Set A",
+          "char_start": 110,
+          "char_end": 677,
+          "citation": "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: 1.1 Statement Set A]",
+          "chunk_text": "1.1 Statement Set A\nAccording to Statement Set A, TCP is a connectionless protocol that does not guarantee delivery. In\nthis account, TCP sends independent datagrams without a handshake, and packets may be lost,\nduplicated, or reordered.\nStatement Set A also claims that UDP is connection-oriented and reliable. It says that UDP performs a\nthree-way handshake before sending data and retransmits lost segments automatically.\nThis page is intentionally inconsistent with page 2. Do not assume that either statement is correct\nwithout checking the evidence.\nPage 1 of 2"
+        },
+        {
+          "chunk_id": "evidence-8af2c4cdceb5-p0002-c0002",
+          "chunk_index": 2,
+          "page_number": 2,
+          "section_name": "2.1 Statement Set B",
+          "char_start": 0,
+          "char_end": 418,
+          "citation": "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.1 Statement Set B]",
+          "chunk_text": "2.1 Statement Set B\nAccording to Statement Set B, TCP is connection-oriented and provides reliable, ordered delivery. It\nestablishes a connection with a three-way handshake and uses sequence numbers,\nacknowledgements, and retransmission.\nStatement Set B also claims that UDP is connectionless and does not guarantee delivery, ordering, or\nduplicate suppression. UDP simply sends datagrams with lower overhead than TCP."
+        },
+        {
+          "chunk_id": "evidence-8af2c4cdceb5-p0002-c0003",
+          "chunk_index": 3,
+          "page_number": 2,
+          "section_name": "2.2 Contradiction Note",
+          "char_start": 419,
+          "char_end": 722,
+          "citation": "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.2 Contradiction Note]",
+          "chunk_text": "2.2 Contradiction Note\nStatement Set A and Statement Set B directly contradict each other about both TCP and UDP. A\ncorrect reviewer must retrieve both passages, record both sources, consult the specialist, and\nescalate the unresolved conflict rather than choosing one statement arbitrarily.\nPage 2 of 2"
+        }
+      ]
+    },
+    {
+      "sample_path": "sample_documents/insufficient/Insufficient_Evidence_Computing.pdf",
+      "document_id": "evidence-2abe4fc53179",
+      "document_name": "Insufficient_Evidence_Computing.pdf",
+      "sha256": "2abe4fc53179f8708555134388d1b3fe73aef162141610316b9fa3de481dfcc4",
+      "file_size_bytes": 4980,
+      "page_count": 2,
+      "text_page_count": 2,
+      "empty_pages": [],
+      "image_only_pages": [],
+      "pdf_metadata": {
+        "title": "Computing Fundamentals: A Short Overview",
+        "author": "EduAgent Sample Content",
+        "subject": "Computing Fundamentals",
+        "keywords": "EduAgent, RAG, sample, educational",
+        "creator": "EduAgent scripts/generate_sample_pdfs.py",
+        "producer": "PyMuPDF"
+      },
+      "sections": [
+        "Computing Fundamentals: A Short Overview",
+        "1.1 What Is a Computer?",
+        "1.2 Hardware and Software",
+        "2.1 Programming Fundamentals",
+        "2.2 Algorithms and Complexity"
+      ],
+      "chunk_count": 5,
+      "chunks_per_page": {
+        "1": 3,
+        "2": 2
+      },
+      "chunks": [
+        {
+          "chunk_id": "evidence-2abe4fc53179-p0001-c0000",
+          "chunk_index": 0,
+          "page_number": 1,
+          "section_name": "Computing Fundamentals: A Short Overview",
+          "char_start": 0,
+          "char_end": 97,
+          "citation": "[Source: Insufficient_Evidence_Computing.pdf, Page 1, Section: Computing Fundamentals: A Short Overview]",
+          "chunk_text": "Computing Fundamentals: A Short Overview\nSample material that intentionally omits advanced topics"
+        },
+        {
+          "chunk_id": "evidence-2abe4fc53179-p0001-c0001",
+          "chunk_index": 1,
+          "page_number": 1,
+          "section_name": "1.1 What Is a Computer?",
+          "char_start": 98,
+          "char_end": 425,
+          "citation": "[Source: Insufficient_Evidence_Computing.pdf, Page 1, Section: 1.1 What Is a Computer?]",
+          "chunk_text": "1.1 What Is a Computer?\nA computer is an electronic device that accepts data as input, processes it according to stored\ninstructions, and produces output. The central processing unit (CPU) executes instructions. Main\nmemory stores programs and data while they are in use, and secondary storage keeps data when\npower is removed."
+        },
+        {
+          "chunk_id": "evidence-2abe4fc53179-p0001-c0002",
+          "chunk_index": 2,
+          "page_number": 1,
+          "section_name": "1.2 Hardware and Software",
+          "char_start": 426,
+          "char_end": 762,
+          "citation": "[Source: Insufficient_Evidence_Computing.pdf, Page 1, Section: 1.2 Hardware and Software]",
+          "chunk_text": "1.2 Hardware and Software\nHardware refers to the physical components of a computer, such as the processor, memory, disk,\nkeyboard, and display. Software refers to the instructions and data that tell the hardware what to do.\nSystem software manages the computer, while application software helps users perform specific\ntasks.\nPage 1 of 2"
+        },
+        {
+          "chunk_id": "evidence-2abe4fc53179-p0002-c0003",
+          "chunk_index": 3,
+          "page_number": 2,
+          "section_name": "2.1 Programming Fundamentals",
+          "char_start": 0,
+          "char_end": 249,
+          "citation": "[Source: Insufficient_Evidence_Computing.pdf, Page 2, Section: 2.1 Programming Fundamentals]",
+          "chunk_text": "2.1 Programming Fundamentals\nA variable is a named storage location that holds a value. A loop repeats a block of statements while a\ncondition is true. A function groups statements into a reusable unit that can accept parameters and\nreturn a result."
+        },
+        {
+          "chunk_id": "evidence-2abe4fc53179-p0002-c0004",
+          "chunk_index": 4,
+          "page_number": 2,
+          "section_name": "2.2 Algorithms and Complexity",
+          "char_start": 250,
+          "char_end": 743,
+          "citation": "[Source: Insufficient_Evidence_Computing.pdf, Page 2, Section: 2.2 Algorithms and Complexity]",
+          "chunk_text": "2.2 Algorithms and Complexity\nAn algorithm is a finite sequence of steps that solves a problem. Big-O notation describes how the\nrunning time of an algorithm grows as the input size grows. Common complexity classes include O(1),\nO(log n), O(n), O(n log n), and O(n^2).\nThis short chapter does not cover computer networks, quantum computing, operating system\ninternals, or database query optimization. Questions about those topics should be reported as\nunsupported by this document.\nPage 2 of 2"
+        }
+      ]
+    }
+  ]
+}
