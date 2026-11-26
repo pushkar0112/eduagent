@@ -18,6 +18,7 @@ from app.agents.schemas import (
 from app.api.deps import get_db, require_teacher
 from app.rag.errors import DocumentNotFoundError, RAGError
 from app.services.generation_service import GenerationService
+from app.workflow.schemas import WorkflowStateResponse
 
 router = APIRouter(prefix="/generation", tags=["generation"])
 
@@ -105,6 +106,21 @@ def get_generation_agents(
         # Check request exists
         service.get_generation_result(request_id)
         return service.get_agent_executions(request_id)
+    except DocumentNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get(
+    "/{request_id}/workflow",
+    response_model=WorkflowStateResponse,
+    summary="Get full LangGraph checkpoint state for a request",
+)
+def get_generation_workflow_state(
+    request_id: str,
+    service: GenerationServiceDep,
+) -> WorkflowStateResponse:
+    try:
+        return service.workflow_service.get_workflow_state(request_id)
     except DocumentNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 

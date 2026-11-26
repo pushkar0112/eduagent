@@ -27,6 +27,7 @@ def apply_crewai_sandbox_patches() -> None:
     # Prevent crewai.llm and litellm from calling dotenv.load_dotenv() and polluting os.environ
     try:
         import dotenv
+
         # Keep original load_dotenv but disable side-effect calls from third-party libraries
         # unless explicitly requested with override=True
         _orig_load_dotenv = dotenv.load_dotenv

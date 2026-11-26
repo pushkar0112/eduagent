@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -18,15 +16,15 @@ from app.agents.schemas import (
 )
 from app.config import Settings, get_settings
 from app.crew.study_crew import StudyGenerationCrew
-from app.db.base import new_uuid
 from app.models.document import Document
 from app.models.generation import AgentExecutionRecord, GenerationRequest
 from app.rag.errors import DocumentNotFoundError
 from app.rag.service import RAGService
+from app.workflow.service import WorkflowExecutionService
 
 
 class GenerationService:
-    """Service layer for previewing, launching, and tracking agent generations."""
+    """Service layer for previewing, launching, and tracking agent generations via LangGraph."""
 
     def __init__(
         self,
@@ -35,6 +33,7 @@ class GenerationService:
         settings: Settings | None = None,
         rag_service: RAGService | None = None,
         crew: StudyGenerationCrew | None = None,
+        workflow_service: WorkflowExecutionService | None = None,
     ) -> None:
         self.session = session
         self.settings = settings or get_settings()
@@ -43,6 +42,11 @@ class GenerationService:
             self.rag_service,
             settings=self.settings,
             db_session=self.session,
+        )
+        self.workflow_service = workflow_service or WorkflowExecutionService(
+            session,
+            settings=self.settings,
+            rag_service=self.rag_service,
         )
 
     def preview(
@@ -98,67 +102,14 @@ class GenerationService:
         descriptive_count: int = 2,
         difficulty: str = "Medium",
     ) -> GenerationRunResponse:
-        """Create a generation request and trigger the crew execution."""
-        doc = self.session.get(Document, document_id)
-        if not doc:
-            raise DocumentNotFoundError(f"Document '{document_id}' not found.")
-
-        request_id = new_uuid()
-        req = GenerationRequest(
-            id=request_id,
+        """Create a generation request and trigger LangGraph workflow execution."""
+        return self.workflow_service.run_generation_workflow(
             document_id=document_id,
             chapter_topic=chapter_topic,
             mcq_count=mcq_count,
             descriptive_count=descriptive_count,
             difficulty=difficulty,
-            status="running",
-            started_at=datetime.now(UTC),
         )
-        self.session.add(req)
-        self.session.commit()
-
-        # If LLM credentials not available, record failed state
-        if not self.settings.gemini_configured and self.crew.llm is None:
-            req.status = "failed"
-            req.error_message = "Google Gemini credentials not configured. Live generation blocked."
-            req.completed_at = datetime.now(UTC)
-            self.session.commit()
-            return GenerationRunResponse(
-                request_id=request_id,
-                document_id=document_id,
-                chapter_topic=chapter_topic,
-                status="failed",
-                message="Google Gemini credentials not configured.",
-            )
-
-        try:
-            self.crew.kickoff(
-                document_id=document_id,
-                chapter_topic=chapter_topic,
-                mcq_count=mcq_count,
-                descriptive_count=descriptive_count,
-                difficulty=difficulty,
-                request_id=request_id,
-            )
-            return GenerationRunResponse(
-                request_id=request_id,
-                document_id=document_id,
-                chapter_topic=chapter_topic,
-                status=req.status,
-                message="Agent generation executed successfully.",
-            )
-        except Exception as exc:
-            req.status = "failed"
-            req.error_message = str(exc)
-            req.completed_at = datetime.now(UTC)
-            self.session.commit()
-            return GenerationRunResponse(
-                request_id=request_id,
-                document_id=document_id,
-                chapter_topic=chapter_topic,
-                status="failed",
-                message=f"Agent generation failed: {exc}",
-            )
 
     def get_generation_result(self, request_id: str) -> StudyGenerationResult:
         """Retrieve the generation record, notes, quiz, and reviewer verdict."""

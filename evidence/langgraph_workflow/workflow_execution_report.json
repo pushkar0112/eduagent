@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-11-26T15:24:24.517688+00:00",
+  "phase": 4,
+  "architecture": "LangGraph StateGraph with persistent SqliteSaver checkpointing",
+  "scenarios": {
+    "approved_generation": {
+      "request_id": "evidence-thread-approved-01",
+      "workflow_status": "completed",
+      "reviewer_verdict": "APPROVED",
+      "final_output": {
+        "request_id": "evidence-thread-approved-01",
+        "chapter_name": "Routing Algorithms",
+        "study_notes": {
+          "chapter_title": "Routing Algorithms",
+          "chapter_summary": "Comprehensive overview of OSPF and Dijkstra's algorithm.",
+          "learning_objectives": [
+            {
+              "objective": "Understand OSPF link-state routing",
+              "taxonomy_level": "Understand"
+            }
+          ],
+          "topic_explanations": [
+            {
+              "topic": "OSPF Routing",
+              "explanation": "OSPF is an interior gateway protocol based on link-state routing.",
+              "citations": [
+                "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: Routing Algorithms]"
+              ],
+              "definitions": [],
+              "examples": []
+            }
+          ],
+          "important_definitions": {},
+          "key_points": [],
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: Routing Algorithms]"
+          ],
+          "unsupported_topics": []
+        },
+        "quiz": {
+          "quiz_title": "OSPF Quiz",
+          "questions": [
+            {
+              "question_id": "Q-1",
+              "question_type": "MCQ",
+              "difficulty": "Medium",
+              "question_text": "Which algorithm is executed by OSPF?",
+              "options": [
+                {
+                  "identifier": "A",
+                  "text": "Bellman-Ford"
+                },
+                {
+                  "identifier": "B",
+                  "text": "Dijkstra's algorithm"
+                }
+              ],
+              "correct_answer": "B",
+              "explanation": "OSPF uses Dijkstra's algorithm for shortest path calculation.",
+              "citations": [
+                "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: Routing Algorithms]"
+              ]
+            }
+          ],
+          "total_questions": 1,
+          "difficulty_distribution": {
+            "Medium": 1
+          },
+          "unsupported_topics_detected": []
+        },
+        "review": {
+          "overall_verdict": "APPROVED",
+          "notes_accuracy_score": 0.98,
+          "quiz_accuracy_score": 1.0,
+          "question_reviews": [
+            {
+              "question_id": "Q-1",
+              "verdict": "VALID",
+              "is_answer_correct": true,
+              "is_justified_by_evidence": true,
+              "has_valid_citations": true,
+              "feedback": "Answer B is verified by page 3 of the text."
+            }
+          ],
+          "unsupported_claims": [],
+          "missing_citations": [],
+          "incorrect_answers": [],
+          "contradictions": [],
+          "revision_instructions": [],
+          "escalation_recommendations": []
+        },
+        "revisions_performed": 0,
+        "citations_verified": [
+          "[Source: Computer_Networks_Chapter.pdf, Page 3, Section: Routing Algorithms]"
+        ],
+        "completed_at": "2026-11-26T15:24:24.510913+00:00"
+      },
+      "checkpointer_verified": true
+    },
+    "insufficient_evidence_escalation": {
+      "request_id": "evidence-thread-insufficient-02",
+      "workflow_status": "escalated",
+      "evidence_sufficient": false,
+      "errors": [
+        "Insufficient evidence for 'Quantum Computing in OSPF'. No relevant passage found in textbook",
+        "Escalated: Insufficient evidence in course material."
+      ]
+    }
+  }
+}
