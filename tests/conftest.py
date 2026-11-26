@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+import app.utils.sandbox  # noqa: F401 - apply sandbox patches before any other imports
 from app.config import get_settings, reset_settings_cache
 from app.db.session import reset_database_state
 

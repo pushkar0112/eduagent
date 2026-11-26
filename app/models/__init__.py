@@ -7,5 +7,6 @@ Importing this package registers every model with ``Base.metadata`` so that
 from __future__ import annotations
 
 from app.models.document import Document, DocumentChunk
+from app.models.generation import AgentExecutionRecord, GenerationRequest
 
-__all__ = ["Document", "DocumentChunk"]
+__all__ = ["Document", "DocumentChunk", "GenerationRequest", "AgentExecutionRecord"]

@@ -7,6 +7,7 @@ import secrets
 from fastapi import Header, HTTPException, Request, status
 
 from app.config import get_settings
+from app.db.session import get_db
 from app.logging_config import get_logger
 from app.schemas.common import TeacherIdentity
 
@@ -47,6 +48,9 @@ def require_teacher(
         )
 
     return TeacherIdentity(name=settings.teacher_display_name)
+
+
+__all__ = ["require_teacher", "require_n8n_secret", "get_db"]
 
 
 def require_n8n_secret(

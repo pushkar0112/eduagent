@@ -2,7 +2,7 @@
 
 > **Assignment:** Multi-Agent Systems with RAG
 > **Problem statement 2:** Study Material and Quiz Generator
-> **Status:** Phase 2 complete - PDF ingestion, page-aware chunking, Gemini embedding integration, persistent ChromaDB, retrieval, citations, insufficient-evidence detection, and document APIs. Live Gemini verification is pending an API key; everything else is implemented and tested. Agents, LangGraph, A2A, n8n, email, and UI follow in Phases 3-10.
+> **Status:** Phase 3 complete - PDF ingestion, page-aware chunking, Gemini embedding integration, persistent ChromaDB, retrieval, citations, insufficient-evidence detection, document APIs, and three collaborating CrewAI agents (Content Analyst, Quiz Creator, Accuracy Reviewer) with execution tracking and generation APIs. Live Gemini verification is pending an API key; everything else is implemented and tested. LangGraph, A2A, n8n, email, and UI follow in Phases 4-10.
 
 EduAgent is an end-to-end educational application in which a teacher uploads a
 course PDF and receives grounded study notes plus MCQ and descriptive questions.
@@ -44,7 +44,8 @@ uncited, and hard to audit. EduAgent addresses this with:
 | Similarity retrieval, top-k, metadata filters, citations | Phase 2 | **Implemented** |
 | Document upload/list/detail/delete + RAG APIs | Phase 2 | **Implemented** |
 | Insufficient-evidence detection and grounded extracts | Phase 2 | **Implemented** |
-| CrewAI Content Analyst / Quiz Creator / Accuracy Reviewer | Phase 3 | Planned |
+| CrewAI Content Analyst / Quiz Creator / Accuracy Reviewer | Phase 3 | **Implemented** |
+| Generation preview, run, result, and agent execution APIs | Phase 3 | **Implemented** |
 | LangGraph typed state, conditional edges, revision loop, checkpoints | Phase 4 | Planned |
 | A2A specialist server + client in separate processes | Phase 5 | Planned |
 | Conflict scenarios, escalation, human approval interrupt/resume | Phase 6 | Planned |

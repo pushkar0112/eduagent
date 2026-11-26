@@ -1,0 +1,6 @@
+{
+  "status": "pending_credentials",
+  "checked_at": "2026-11-26T14:36:52.572075+00:00",
+  "live_gemini_configured": false,
+  "notes": "Live Gemini CrewAI integration tests require GOOGLE_API_KEY. When set, tests/integration/agents/test_live_agents.py executes real LLM generations."
+}

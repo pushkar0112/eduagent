@@ -46,9 +46,8 @@ def build_where_filter(
     cleaned: dict[str, str | int | float | bool] = {}
 
     for key, value in (filters or {}).items():
-        if (
-            not isinstance(value, _ALLOWED_METADATA_TYPES)
-            or (isinstance(value, float) and not math.isfinite(value))
+        if not isinstance(value, _ALLOWED_METADATA_TYPES) or (
+            isinstance(value, float) and not math.isfinite(value)
         ):
             raise ValueError(f"Unsupported metadata filter value for '{key}'.")
         if key == "document_id":
