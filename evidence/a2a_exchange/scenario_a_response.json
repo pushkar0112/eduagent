@@ -1,0 +1,25 @@
+{
+  "request_id": "req-scenario-a-supported",
+  "specialist_name": "Question Verification Specialist",
+  "overall_verdict": "SUPPORTED",
+  "results": [
+    {
+      "question_id": "Q-OSPF-01",
+      "verdict": "SUPPORTED",
+      "confidence_score": 0.75,
+      "is_supported": true,
+      "conflict_detected": false,
+      "findings": [
+        "Question concepts and answer key verified with 1 supporting citation(s)."
+      ],
+      "supporting_citations": [
+        "[Computer Networks Chapter, Page 12]"
+      ],
+      "conflicting_citations": [],
+      "recommended_action": "approve"
+    }
+  ],
+  "summary": "Specialist verification concluded verdict: SUPPORTED (confidence 0.75)",
+  "evidence_analyzed_count": 1,
+  "requires_escalation": false
+}

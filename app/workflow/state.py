@@ -71,10 +71,23 @@ class EduAgentWorkflowState(TypedDict, total=False):
     revision_count: int
     maximum_revisions: int
 
-    # Conflict and verification flags (Phase 5/6 extension points)
+    # Conflict and A2A specialist verification (Phase 5)
     conflict_detected: bool
     conflict_details: str | None
     specialist_verification: dict[str, Any] | None
+    specialist_verification_status: (
+        Literal[
+            "SUPPORTED",
+            "UNSUPPORTED",
+            "AMBIGUOUS",
+            "CONFLICTING_EVIDENCE",
+            "INSUFFICIENT_EVIDENCE",
+            "FAILED",
+        ]
+        | None
+    )
+    a2a_task_id: str | None
+    a2a_agent_card: dict[str, Any] | None
 
     # Approval and completion
     approval_status: Literal["pending", "approved", "rejected", "escalated"]

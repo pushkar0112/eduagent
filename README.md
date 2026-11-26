@@ -2,7 +2,7 @@
 
 > **Assignment:** Multi-Agent Systems with RAG
 > **Problem statement 2:** Study Material and Quiz Generator
-> **Status:** Phase 4 complete - PDF ingestion, page-aware chunking, Gemini embedding integration, persistent ChromaDB, retrieval, citations, insufficient-evidence detection, document APIs, three collaborating CrewAI agents, and LangGraph workflow orchestration with typed state, conditional routing, bounded revision loop, and SQLite checkpointing. Live Gemini verification is pending an API key; everything else is implemented and tested. A2A, human approval, n8n, email, and UI follow in Phases 5-10.
+> **Status:** Phase 5 complete - PDF ingestion, page-aware chunking, Gemini embedding integration, persistent ChromaDB, retrieval, citations, insufficient-evidence detection, document APIs, three collaborating CrewAI agents, LangGraph workflow orchestration with typed state, conditional routing, bounded revision loop, SQLite checkpointing, and independent A2A Question Verification Specialist protocol service with Agent Card discovery, JSON-RPC communication, contradiction analysis, and escalation routing. Live Gemini verification is pending an API key; everything else is implemented and tested. Human approval, n8n, email, and UI follow in Phases 6-10.
 
 EduAgent is an end-to-end educational application in which a teacher uploads a
 course PDF and receives grounded study notes plus MCQ and descriptive questions.
@@ -48,8 +48,9 @@ uncited, and hard to audit. EduAgent addresses this with:
 | Generation preview, run, result, and agent execution APIs | Phase 3 | **Implemented** |
 | LangGraph typed state, conditional edges, revision loop, checkpoints | Phase 4 | **Implemented** |
 | Workflow state inspection & resume endpoints | Phase 4 | **Implemented** |
-| A2A specialist server + client in separate processes | Phase 5 | Planned |
-| Conflict scenarios, escalation, human approval interrupt/resume | Phase 6 | Planned |
+| A2A specialist server + client with Agent Card and JSON-RPC | Phase 5 | **Implemented** |
+| Contradiction analysis and specialist escalation routing | Phase 5 | **Implemented** |
+| Human approval interrupt/resume & teacher approval UI | Phase 6 | Planned |
 | n8n workflow export, real Gmail SMTP + IMAP receipt verification | Phase 7 | Planned |
 | Streamlit dashboard (8 pages) | Phase 8 | Planned |
 | Integration tests and curated evidence | Phase 9 | Planned |

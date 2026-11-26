@@ -1,0 +1,52 @@
+{
+  "name": "Question Verification Specialist",
+  "description": "Independent external specialist agent providing rigorous academic question and answer verification against course textbook evidence, identifying contradictions and ungrounded claims.",
+  "supportedInterfaces": [
+    {
+      "url": "http://127.0.0.1:9000/rpc",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": {
+    "url": "http://127.0.0.1:9000",
+    "organization": "EduAgent Specialist Network"
+  },
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "verify_academic_question",
+      "name": "Verify Academic Question",
+      "description": "Independently audits academic quiz questions against retrieved textbook passages and citations, detecting factual support, hallucinations, ambiguity, or contradictory evidence.",
+      "tags": [
+        "academic",
+        "quiz",
+        "verification",
+        "rag",
+        "fact-checking"
+      ],
+      "examples": [
+        "Verify question: What is the primary purpose of OSPF?",
+        "Audit question against retrieved textbook citations"
+      ],
+      "inputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "outputModes": [
+        "application/json",
+        "text/plain"
+      ]
+    }
+  ]
+}

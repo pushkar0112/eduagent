@@ -1,0 +1,23 @@
+{
+  "request_id": "req-scenario-b-unsupported",
+  "specialist_name": "Question Verification Specialist",
+  "overall_verdict": "UNSUPPORTED",
+  "results": [
+    {
+      "question_id": "Q-QUANTUM-01",
+      "verdict": "UNSUPPORTED",
+      "confidence_score": 0.85,
+      "is_supported": false,
+      "conflict_detected": false,
+      "findings": [
+        "Proposed question or correct answer is not adequately supported by the provided textbook evidence."
+      ],
+      "supporting_citations": [],
+      "conflicting_citations": [],
+      "recommended_action": "revise"
+    }
+  ],
+  "summary": "Specialist verification concluded verdict: UNSUPPORTED (confidence 0.85)",
+  "evidence_analyzed_count": 1,
+  "requires_escalation": false
+}

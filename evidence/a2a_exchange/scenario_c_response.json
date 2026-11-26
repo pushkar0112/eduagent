@@ -1,0 +1,29 @@
+{
+  "request_id": "req-scenario-c-conflict",
+  "specialist_name": "Question Verification Specialist",
+  "overall_verdict": "CONFLICTING_EVIDENCE",
+  "results": [
+    {
+      "question_id": "Q-TCP-UDP-CONFLICT",
+      "verdict": "CONFLICTING_EVIDENCE",
+      "confidence_score": 0.95,
+      "is_supported": false,
+      "conflict_detected": true,
+      "findings": [
+        "Direct contradiction detected: One passage asserts TCP is connectionless, while another asserts TCP is connection-oriented.",
+        "Direct contradiction detected: One passage asserts UDP is connection-oriented/reliable, while another asserts UDP is connectionless/unreliable.",
+        "Explicit contradiction warning present in source passages.",
+        "Source passages contain mutually conflicting statements regarding the subject matter."
+      ],
+      "supporting_citations": [],
+      "conflicting_citations": [
+        "[Conflicting Statements: Transport Protocols, Page 1]",
+        "[Conflicting Statements: Transport Protocols, Page 2]"
+      ],
+      "recommended_action": "escalate"
+    }
+  ],
+  "summary": "Conflicting evidence detected across retrieved textbook passages. Escalating for teacher adjudication.",
+  "evidence_analyzed_count": 2,
+  "requires_escalation": true
+}

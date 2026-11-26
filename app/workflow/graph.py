@@ -19,6 +19,7 @@ def build_study_generation_graph(
     *,
     llm: Any | None = None,
     checkpointer: BaseCheckpointSaver | None = None,
+    specialist_client: Any | None = None,
 ) -> Any:
     """Build and compile the EduAgent LangGraph StateGraph.
 
@@ -39,13 +40,16 @@ def build_study_generation_graph(
       ▼
     accuracy_review
       │
+      ▼
+    specialist_verification (A2A Protocol)
+      │
       ├── [APPROVED] ───────────────► completion ──► END
       │
       ├── [NEEDS_REVISION & count < max] ──► revision ──► accuracy_review
       │
       └── [ESCALATE or count >= max] ─────► escalation ──► END
     """
-    factory = WorkflowNodeFactory(rag_service, llm=llm)
+    factory = WorkflowNodeFactory(rag_service, llm=llm, specialist_client=specialist_client)
     builder = StateGraph(EduAgentWorkflowState)
 
     # Register Nodes
@@ -53,6 +57,7 @@ def build_study_generation_graph(
     builder.add_node("content_analysis", factory.content_analysis_node)
     builder.add_node("quiz_generation", factory.quiz_generation_node)
     builder.add_node("accuracy_review", factory.accuracy_review_node)
+    builder.add_node("specialist_verification", factory.specialist_verification_node)
     builder.add_node("revision", factory.revision_node)
     builder.add_node("completion", factory.completion_node)
     builder.add_node("escalation", factory.escalation_node)
@@ -72,10 +77,11 @@ def build_study_generation_graph(
 
     builder.add_edge("content_analysis", "quiz_generation")
     builder.add_edge("quiz_generation", "accuracy_review")
+    builder.add_edge("accuracy_review", "specialist_verification")
 
-    # Conditional routing after review (Decision Router Node E)
+    # Conditional routing after specialist verification (Decision Router Node E)
     builder.add_conditional_edges(
-        "accuracy_review",
+        "specialist_verification",
         route_after_review,
         {
             "completion": "completion",

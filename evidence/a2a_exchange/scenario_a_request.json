@@ -1,0 +1,26 @@
+{
+  "request_id": "req-scenario-a-supported",
+  "question_id": "Q-OSPF-01",
+  "question_text": "What is the primary function of OSPF in computer networks?",
+  "question_type": "multiple_choice",
+  "options": [
+    "Link-state routing protocol using Dijkstra shortest path algorithm",
+    "Distance vector protocol based on Bellman-Ford",
+    "Application layer file transfer protocol",
+    "Data link layer framing protocol"
+  ],
+  "correct_answer": "Link-state routing protocol using Dijkstra shortest path algorithm",
+  "explanation": null,
+  "passages": [
+    {
+      "chunk_id": "chunk-net-001",
+      "text": "OSPF (Open Shortest Path First) is an interior gateway link-state routing protocol that utilizes Dijkstra shortest path algorithm to compute loop-free network topologies.",
+      "page_number": 12,
+      "section_name": "Routing Protocols",
+      "citation": "[Computer Networks Chapter, Page 12]"
+    }
+  ],
+  "citations": [
+    "[Computer Networks Chapter, Page 12]"
+  ]
+}

@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import contextlib
+import uuid
 from datetime import UTC, datetime
 from typing import Any
 
 from crewai import Crew, Process, Task
 from crewai.tasks.task_output import TaskOutput
 
+from app.a2a.specialist_client import SpecialistClient
+from app.a2a.specialist_schemas import (
+    EvidenceItem,
+    VerificationRequest,
+    VerificationResponse,
+    VerificationVerdict,
+)
 from app.agents.accuracy_reviewer import create_accuracy_reviewer_agent
 from app.agents.content_analyst import create_content_analyst_agent
 from app.agents.prompts import (
@@ -66,9 +74,11 @@ class WorkflowNodeFactory:
         rag_service: RAGService,
         *,
         llm: Any | None = None,
+        specialist_client: SpecialistClient | None = None,
     ) -> None:
         self.rag_service = rag_service
         self.llm = llm
+        self.specialist_client = specialist_client or SpecialistClient()
         self.settings = get_settings()
 
     # ------------------------------------------------------------- Node A
@@ -288,6 +298,101 @@ class WorkflowNodeFactory:
             "revision_instructions": review.revision_instructions if review else [],
             "execution_history": [event],
         }
+
+    # ------------------------------------------------------------- Node Specialist
+    async def specialist_verification_node(self, state: EduAgentWorkflowState) -> dict[str, Any]:
+        """Node Specialist: Independent verification of questions and evidence via A2A protocol."""
+        logger.info("[Node: Specialist Verification via A2A]")
+        quiz = state.get("quiz_generation")
+        passages_raw = state.get("retrieved_passages", [])
+        request_id = state.get("request_id") or str(uuid.uuid4())
+
+        passages = [
+            EvidenceItem(
+                chunk_id=str(p.get("chunk_id", "")),
+                text=p.get("text", ""),
+                page_number=p.get("page_number", 1),
+                section_name=p.get("section_name"),
+                citation=p.get("citation", ""),
+            )
+            for p in passages_raw
+        ]
+
+        # Select a primary question to verify, or default to general verification
+        q_text = "General course concepts"
+        correct_ans = ""
+        options = []
+        if quiz and quiz.mcq_questions:
+            first_q = quiz.mcq_questions[0]
+            q_text = first_q.question
+            correct_ans = first_q.correct_answer
+            options = first_q.options
+        elif quiz and quiz.descriptive_questions:
+            first_desc = quiz.descriptive_questions[0]
+            q_text = first_desc.question
+            correct_ans = " ".join(first_desc.key_points_expected)
+
+        verification_req = VerificationRequest(
+            request_id=request_id,
+            question_id="Q1",
+            question_text=q_text,
+            correct_answer=correct_ans,
+            options=options,
+            passages=passages,
+            citations=state.get("citations", []),
+        )
+
+        try:
+            card = await self.specialist_client.get_agent_card()
+            resp = await self.specialist_client.verify_question(verification_req)
+        except Exception as exc:
+            logger.error("A2A Specialist invocation failed: %s", exc)
+            card = None
+            resp = VerificationResponse(
+                request_id=request_id,
+                overall_verdict=VerificationVerdict.INSUFFICIENT_EVIDENCE,
+                summary=f"Specialist unavailable: {exc}",
+                requires_escalation=True,
+            )
+
+        conflict = resp.overall_verdict == VerificationVerdict.CONFLICTING_EVIDENCE
+        conflict_msg = resp.summary if conflict else None
+
+        event = make_execution_event(
+            agent_name="Question Verification Specialist (A2A)",
+            task_name="specialist_verification",
+            status="completed",
+            input_summary=f"Verify question '{q_text[:60]}...' against {len(passages)} passages",
+            output_summary=f"Verdict: {resp.overall_verdict.value} - Escalation required: {resp.requires_escalation}",
+            output_json=resp.model_dump(),
+        )
+
+        updates: dict[str, Any] = {
+            "specialist_verification": resp.model_dump(),
+            "specialist_verification_status": resp.overall_verdict.value,
+            "a2a_task_id": resp.request_id,
+            "a2a_agent_card": card,
+            "conflict_detected": conflict or state.get("conflict_detected", False),
+            "conflict_details": conflict_msg or state.get("conflict_details"),
+            "execution_history": [event],
+        }
+
+        # If conflicting evidence or escalation required, adjust reviewer verdict or instructions
+        if resp.requires_escalation or conflict:
+            updates["reviewer_verdict"] = "ESCALATE"
+            updates["errors"] = [f"Specialist flagged: {resp.summary}"]
+        elif resp.overall_verdict == VerificationVerdict.UNSUPPORTED:
+            # If accuracy reviewer thought approved, but specialist says unsupported, trigger revision
+            current_verdict = state.get("reviewer_verdict")
+            if current_verdict == "APPROVED":
+                updates["reviewer_verdict"] = "NEEDS_REVISION"
+                existing_instructions = list(state.get("revision_instructions", []))
+                existing_instructions.append(
+                    f"A2A Specialist found question unsupported by evidence: {resp.summary}"
+                )
+                updates["revision_instructions"] = existing_instructions
+
+        return updates
 
     # ------------------------------------------------------------- Node F
     def revision_node(self, state: EduAgentWorkflowState) -> dict[str, Any]:
