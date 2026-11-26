@@ -1,58 +1,74 @@
 {
-  "phase": "Phase 5 \u2013 A2A Protocol and External Specialist Integration",
-  "timestamp": "2026-11-26T15:41:29.098236+00:00",
-  "specialist_metadata": {
+  "audit_timestamp": "2026-11-26T16:04:18.804240+00:00",
+  "start_time": "2026-11-26T16:04:16.861183+00:00",
+  "completion_time": "2026-11-26T16:04:18.804236+00:00",
+  "duration_seconds": 1.943053,
+  "processes": {
+    "main_api": {
+      "pid": 63785,
+      "url": "http://127.0.0.1:8000",
+      "health_status": "healthy"
+    },
+    "specialist": {
+      "pid": 63786,
+      "url": "http://127.0.0.1:9000",
+      "health_status": "healthy",
+      "agent_card_url": "http://127.0.0.1:9000/.well-known/agent-card.json",
+      "rpc_url": "http://127.0.0.1:9000/rpc"
+    }
+  },
+  "agent_card": {
     "name": "Question Verification Specialist",
     "version": "1.0.0",
     "provider": "EduAgent Specialist Network",
-    "url": "http://127.0.0.1:9000",
-    "a2a_protocol_binding": "JSONRPC",
-    "a2a_protocol_version": "1.0"
+    "skills": [
+      "verify_academic_question"
+    ],
+    "interfaces": [
+      {
+        "url": "http://127.0.0.1:9000/rpc",
+        "protocolBinding": "JSONRPC",
+        "protocolVersion": "1.0"
+      }
+    ]
   },
-  "evaluation_scenarios": [
+  "scenarios": [
     {
       "scenario": "A",
-      "description": "Supported Question against course evidence",
-      "request_id": "req-scenario-a-supported",
+      "title": "Supported OSPF Question",
+      "request_id": "audit-scenario-a-supported",
       "question_id": "Q-OSPF-01",
       "verdict": "SUPPORTED",
-      "confidence_score": 0.75,
       "is_supported": true,
       "requires_escalation": false,
-      "artifacts": [
-        "scenario_a_request.json",
-        "scenario_a_response.json"
+      "citations": [
+        "[Computer Networks Chapter, Page 14]"
       ]
     },
     {
       "scenario": "B",
-      "description": "Unsupported / Hallucinated Question",
-      "request_id": "req-scenario-b-unsupported",
+      "title": "Unsupported Question",
+      "request_id": "audit-scenario-b-unsupported",
       "question_id": "Q-QUANTUM-01",
       "verdict": "UNSUPPORTED",
-      "confidence_score": 0.85,
       "is_supported": false,
       "requires_escalation": false,
-      "artifacts": [
-        "scenario_b_request.json",
-        "scenario_b_response.json"
-      ]
+      "recommended_action": "revise"
     },
     {
       "scenario": "C",
-      "description": "Conflicting Evidence requiring escalation",
-      "request_id": "req-scenario-c-conflict",
-      "question_id": "Q-TCP-UDP-CONFLICT",
+      "title": "Conflicting Evidence (Contradictory Networking)",
+      "request_id": "audit-scenario-c-conflict",
+      "question_id": "Q-CONFLICT-TCP",
       "verdict": "CONFLICTING_EVIDENCE",
-      "confidence_score": 0.95,
       "is_supported": false,
       "conflict_detected": true,
       "requires_escalation": true,
-      "artifacts": [
-        "scenario_c_request.json",
-        "scenario_c_response.json"
+      "conflicting_citations": [
+        "[Conflicting Statements: Transport Protocols, Page 1]",
+        "[Conflicting Statements: Transport Protocols, Page 2]"
       ]
     }
   ],
-  "summary": "All three A2A protocol scenarios successfully executed over A2A protocol JSON-RPC and verified."
+  "status": "ALL_PASSED"
 }

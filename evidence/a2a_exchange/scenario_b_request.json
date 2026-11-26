@@ -1,26 +1,26 @@
 {
-  "request_id": "req-scenario-b-unsupported",
+  "request_id": "audit-scenario-b-unsupported",
   "question_id": "Q-QUANTUM-01",
   "question_text": "How many vacuum tubes are used in modern IBM quantum computers?",
   "question_type": "multiple_choice",
   "options": [
-    "Approximately 5,000 vacuum tubes",
-    "None, quantum computers utilize superconducting transmon qubits cooled to millikelvin temperatures",
-    "100,000 triode valves",
-    "12 miniature pentodes"
+    "10,000 vacuum tubes",
+    "5,000 vacuum tubes",
+    "Zero",
+    "100 valves"
   ],
-  "correct_answer": "Approximately 5,000 vacuum tubes",
+  "correct_answer": "5,000 vacuum tubes",
   "explanation": null,
   "passages": [
     {
-      "chunk_id": "chunk-computing-005",
-      "text": "The ENIAC built in 1945 contained nearly 18,000 vacuum tubes and consumed 150 kW of electricity for basic ballistics computation.",
-      "page_number": 3,
+      "chunk_id": "chunk-eniac-01",
+      "text": "The historical ENIAC machine constructed in 1945 utilized 18,000 vacuum tubes.",
+      "page_number": 2,
       "section_name": "Early Computing",
-      "citation": "[Insufficient Evidence Computing, Page 3]"
+      "citation": "[Insufficient Evidence Computing, Page 2]"
     }
   ],
   "citations": [
-    "[Insufficient Evidence Computing, Page 3]"
+    "[Insufficient Evidence Computing, Page 2]"
   ]
 }

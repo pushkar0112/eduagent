@@ -1,10 +1,10 @@
 {
-  "request_id": "req-scenario-c-conflict",
+  "request_id": "audit-scenario-c-conflict",
   "specialist_name": "Question Verification Specialist",
   "overall_verdict": "CONFLICTING_EVIDENCE",
   "results": [
     {
-      "question_id": "Q-TCP-UDP-CONFLICT",
+      "question_id": "Q-CONFLICT-TCP",
       "verdict": "CONFLICTING_EVIDENCE",
       "confidence_score": 0.95,
       "is_supported": false,

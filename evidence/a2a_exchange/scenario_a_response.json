@@ -1,5 +1,5 @@
 {
-  "request_id": "req-scenario-a-supported",
+  "request_id": "audit-scenario-a-supported",
   "specialist_name": "Question Verification Specialist",
   "overall_verdict": "SUPPORTED",
   "results": [
@@ -13,7 +13,7 @@
         "Question concepts and answer key verified with 1 supporting citation(s)."
       ],
       "supporting_citations": [
-        "[Computer Networks Chapter, Page 12]"
+        "[Computer Networks Chapter, Page 14]"
       ],
       "conflicting_citations": [],
       "recommended_action": "approve"
