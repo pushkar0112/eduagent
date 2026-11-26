@@ -24,6 +24,24 @@ def apply_crewai_sandbox_patches() -> None:
     os.environ.setdefault("CREWAI_DISABLE_TELEMETRY", "true")
     os.environ.setdefault("OTEL_SDK_DISABLED", "true")
 
+    # Prevent crewai.llm and litellm from calling dotenv.load_dotenv() and polluting os.environ
+    try:
+        import dotenv
+        # Keep original load_dotenv but disable side-effect calls from third-party libraries
+        # unless explicitly requested with override=True
+        _orig_load_dotenv = dotenv.load_dotenv
+
+        def _guarded_load_dotenv(*args: object, **kwargs: object) -> bool:
+            # If called without arguments (like crewai does: load_dotenv()), skip to prevent
+            # leaking secrets into os.environ in isolated test runs
+            if not args and not kwargs:
+                return False
+            return _orig_load_dotenv(*args, **kwargs)
+
+        dotenv.load_dotenv = _guarded_load_dotenv
+    except ImportError:
+        pass
+
     try:
         import appdirs
 

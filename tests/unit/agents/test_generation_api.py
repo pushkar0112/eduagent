@@ -17,7 +17,7 @@ from app.models.generation import AgentExecutionRecord, GenerationRequest
 
 
 @pytest.fixture
-def test_client_and_db(tmp_path):
+def test_client_and_db(test_settings, tmp_path):
     db_path = tmp_path / "test_gen.db"
     engine = create_engine(f"sqlite:///{db_path}")
     Base.metadata.create_all(engine)
