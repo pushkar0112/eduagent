@@ -18,8 +18,11 @@ def route_after_retrieval(
 
 def route_after_review(
     state: EduAgentWorkflowState,
-) -> Literal["completion", "revision", "escalation"]:
-    """Decision Router Node E: Route based on reviewer verdict, conflicts, and revision limit."""
+) -> Literal["human_approval", "revision", "escalation"]:
+    """Decision Router Node E: Route based on reviewer verdict, conflicts, and revision limit.
+
+    When automated agents approve, control routes to human_approval (LangGraph interrupt).
+    """
     verdict = state.get("reviewer_verdict")
     revision_count = state.get("revision_count", 0)
     max_revisions = state.get("maximum_revisions", 2)
@@ -29,9 +32,9 @@ def route_after_review(
     if verdict == "ESCALATE" or conflict_detected:
         return "escalation"
 
-    # If APPROVED, route to completion preparation
+    # If automated agents approved, route to human approval interrupt (Phase 6 HITL)
     if verdict == "APPROVED":
-        return "completion"
+        return "human_approval"
 
     # If NEEDS_REVISION, check bounded loop limit
     if verdict == "NEEDS_REVISION":

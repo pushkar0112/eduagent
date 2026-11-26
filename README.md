@@ -2,7 +2,7 @@
 
 > **Assignment:** Multi-Agent Systems with RAG
 > **Problem statement 2:** Study Material and Quiz Generator
-> **Status:** Phase 5 complete - PDF ingestion, page-aware chunking, Gemini embedding integration, persistent ChromaDB, retrieval, citations, insufficient-evidence detection, document APIs, three collaborating CrewAI agents, LangGraph workflow orchestration with typed state, conditional routing, bounded revision loop, SQLite checkpointing, and independent A2A Question Verification Specialist protocol service with Agent Card discovery, JSON-RPC communication, contradiction analysis, and escalation routing. Live Gemini verification is pending an API key; everything else is implemented and tested. Human approval, n8n, email, and UI follow in Phases 6-10.
+> **Status:** Phase 6 complete - PDF ingestion, page-aware chunking, Gemini embedding integration, persistent ChromaDB, retrieval, citations, insufficient-evidence detection, document APIs, three collaborating CrewAI agents, LangGraph workflow orchestration with typed state, conditional routing, bounded revision loop, SQLite checkpointing, independent A2A Question Verification Specialist protocol service, and LangGraph Human-in-the-Loop teacher approval interrupt/resume (`interrupt()` / `Command(resume=...)`) with auditable decision history, rejection terminal state, and revision loopback. Live Gemini verification is pending an API key; everything else is implemented and tested. n8n, email, and UI follow in Phases 7-10.
 
 EduAgent is an end-to-end educational application in which a teacher uploads a
 course PDF and receives grounded study notes plus MCQ and descriptive questions.
@@ -50,7 +50,8 @@ uncited, and hard to audit. EduAgent addresses this with:
 | Workflow state inspection & resume endpoints | Phase 4 | **Implemented** |
 | A2A specialist server + client with Agent Card and JSON-RPC | Phase 5 | **Implemented** |
 | Contradiction analysis and specialist escalation routing | Phase 5 | **Implemented** |
-| Human approval interrupt/resume & teacher approval UI | Phase 6 | Planned |
+| Human approval LangGraph interrupt/resume & teacher approval APIs | Phase 6 | **Implemented** |
+| Auditable teacher approval history & rejection terminal states | Phase 6 | **Implemented** |
 | n8n workflow export, real Gmail SMTP + IMAP receipt verification | Phase 7 | Planned |
 | Streamlit dashboard (8 pages) | Phase 8 | Planned |
 | Integration tests and curated evidence | Phase 9 | Planned |

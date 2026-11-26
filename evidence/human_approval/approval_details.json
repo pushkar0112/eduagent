@@ -1,0 +1,105 @@
+{
+  "approval_id": "req-hitl-approve-01",
+  "request_id": "req-hitl-approve-01",
+  "thread_id": "req-hitl-approve-01",
+  "document_name": "Computer_Networks.pdf",
+  "chapter_name": "OSPF Routing",
+  "workflow_status": "reviewing",
+  "revision_count": 0,
+  "maximum_revisions": 2,
+  "study_notes": {
+    "chapter_title": "Routing",
+    "chapter_summary": "OSPF details",
+    "learning_objectives": [
+      {
+        "objective": "Learn OSPF",
+        "taxonomy_level": "Understand"
+      }
+    ],
+    "topic_explanations": [
+      {
+        "topic": "OSPF",
+        "explanation": "OSPF uses Dijkstra",
+        "citations": [
+          "[Source: test.pdf, Page 1, Section: Routing]"
+        ],
+        "definitions": [],
+        "examples": []
+      }
+    ],
+    "important_definitions": {},
+    "key_points": [],
+    "citations": [
+      "[Source: test.pdf, Page 1, Section: Routing]"
+    ],
+    "unsupported_topics": []
+  },
+  "quiz": {
+    "quiz_title": "Routing Quiz",
+    "questions": [
+      {
+        "question_id": "Q-1",
+        "question_type": "MCQ",
+        "difficulty": "Medium",
+        "question_text": "Which algorithm?",
+        "options": [
+          {
+            "identifier": "A",
+            "text": "Dijkstra"
+          },
+          {
+            "identifier": "B",
+            "text": "Bellman"
+          }
+        ],
+        "correct_answer": "A",
+        "explanation": "Dijkstra is used.",
+        "citations": [
+          "[Source: test.pdf, Page 1, Section: Routing]"
+        ]
+      }
+    ],
+    "total_questions": 1,
+    "difficulty_distribution": {
+      "Medium": 1
+    },
+    "unsupported_topics_detected": []
+  },
+  "accuracy_review": {
+    "overall_verdict": "APPROVED",
+    "notes_accuracy_score": 0.95,
+    "quiz_accuracy_score": 1.0,
+    "question_reviews": [
+      {
+        "question_id": "Q-1",
+        "verdict": "VALID",
+        "is_answer_correct": true,
+        "is_justified_by_evidence": true,
+        "has_valid_citations": true,
+        "feedback": "All correct"
+      }
+    ],
+    "unsupported_claims": [],
+    "missing_citations": [],
+    "incorrect_answers": [],
+    "contradictions": [],
+    "revision_instructions": [],
+    "escalation_recommendations": []
+  },
+  "specialist_verification": null,
+  "citations": [
+    "[Computer Networks, Page 14]"
+  ],
+  "conflict_detected": false,
+  "conflict_details": null,
+  "approval_history": [
+    {
+      "teacher_id": "Prof. Pushkar",
+      "decision": "APPROVE",
+      "comments": "The study notes are thorough and the OSPF questions correctly reference Dijkstra algorithm.",
+      "timestamp": "2026-11-26T16:15:40.602611+00:00",
+      "revision_count": 0
+    }
+  ],
+  "created_at": "2026-11-26T16:15:40.590903"
+}

@@ -1,0 +1,12 @@
+{
+  "approval_id": "req-hitl-reject-02",
+  "request_id": "req-hitl-reject-02",
+  "decision": "REJECT",
+  "teacher_id": "Prof. Pushkar",
+  "comments": "Questions fail to address convergence time and metrics.",
+  "decision_timestamp": "2026-11-26T16:17:02.032123Z",
+  "workflow_status": "rejected",
+  "approval_status": "rejected",
+  "revisions_performed": 0,
+  "message": "Teacher decision 'REJECT' recorded. Workflow transitioned to 'rejected'."
+}

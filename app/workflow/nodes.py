@@ -9,6 +9,7 @@ from typing import Any
 
 from crewai import Crew, Process, Task
 from crewai.tasks.task_output import TaskOutput
+from langgraph.types import Command, interrupt
 
 from app.a2a.specialist_client import SpecialistClient
 from app.a2a.specialist_schemas import (
@@ -446,6 +447,180 @@ class WorkflowNodeFactory:
             "execution_history": [event],
         }
 
+    # ------------------------------------------------------------- Node Human Approval (Phase 6 HITL)
+    def human_approval_node(self, state: EduAgentWorkflowState) -> Command[Any]:
+        """Node Human Approval: LangGraph interrupt() pausing for teacher decision.
+
+        When resumed via Command(resume=decision_payload), routes dynamically:
+        - APPROVE -> finalize in completion_node
+        - REJECT -> route to rejection_node
+        - REQUEST_REVISION -> increment revisions and loop to revision_node (or escalate if limit reached)
+        """
+        logger.info("[Node: Human Approval Interrupt] Pausing for teacher decision.")
+        req_id = state.get("request_id", "")
+        rev_count = state.get("revision_count", 0)
+        max_rev = state.get("maximum_revisions", 2)
+
+        interrupt_payload = {
+            "request_id": req_id,
+            "document_name": state.get("document_name", ""),
+            "chapter_name": state.get("chapter_name", ""),
+            "study_notes": state.get("study_notes").model_dump()
+            if state.get("study_notes")
+            else None,
+            "quiz": state.get("quiz_generation").model_dump()
+            if state.get("quiz_generation")
+            else None,
+            "accuracy_review": state.get("accuracy_review").model_dump()
+            if state.get("accuracy_review")
+            else None,
+            "specialist_verification": state.get("specialist_verification"),
+            "citations": state.get("citations", []),
+            "revision_count": rev_count,
+            "workflow_status": "waiting_for_approval",
+        }
+
+        # True LangGraph pause
+        teacher_input = interrupt(interrupt_payload)
+
+        # Parse teacher decision payload on resume
+        # Expecting dict like: {"decision": "APPROVE"|"REJECT"|"REQUEST_REVISION", "teacher_id": str, "comments": str, "timestamp": str}
+        # Or simple string if passed directly in tests
+        decision = "APPROVE"
+        comments = None
+        teacher_id = "teacher_default"
+        timestamp = datetime.now(UTC).isoformat()
+
+        if isinstance(teacher_input, dict):
+            decision = teacher_input.get("decision", "APPROVE").upper()
+            comments = teacher_input.get("comments")
+            teacher_id = teacher_input.get("teacher_id", teacher_id)
+            timestamp = teacher_input.get("timestamp", timestamp)
+        elif isinstance(teacher_input, str):
+            decision = teacher_input.upper()
+
+        logger.info(
+            "[Node: Human Approval Resumed] decision=%s teacher=%s comments=%s",
+            decision,
+            teacher_id,
+            comments,
+        )
+
+        approval_record = {
+            "teacher_id": teacher_id,
+            "decision": decision,
+            "comments": comments,
+            "timestamp": timestamp,
+            "revision_count": rev_count,
+        }
+        history = list(state.get("approval_history") or [])
+        history.append(approval_record)
+
+        event = make_execution_event(
+            agent_name="Human Teacher Approval",
+            task_name="teacher_decision",
+            status="completed",
+            input_summary=f"Teacher {teacher_id} reviewed materials for '{state.get('chapter_name')}'",
+            output_summary=f"Decision: {decision}. Comments: {comments or 'None'}",
+            output_json=approval_record,
+        )
+
+        # 1. APPROVE -> finalize
+        if decision == "APPROVE":
+            return Command(
+                goto="completion",
+                update={
+                    "approval_status": "approved",
+                    "final_approval_status": "APPROVED",
+                    "teacher_id": teacher_id,
+                    "teacher_decision": "APPROVE",
+                    "teacher_comments": comments,
+                    "teacher_decision_timestamp": timestamp,
+                    "approval_history": history,
+                    "workflow_status": "completed",
+                    "execution_history": [event],
+                },
+            )
+
+        # 2. REJECT -> route to rejection terminal state
+        if decision == "REJECT":
+            return Command(
+                goto="rejection",
+                update={
+                    "approval_status": "rejected",
+                    "final_approval_status": "REJECTED",
+                    "teacher_id": teacher_id,
+                    "teacher_decision": "REJECT",
+                    "teacher_comments": comments,
+                    "teacher_decision_timestamp": timestamp,
+                    "approval_history": history,
+                    "workflow_status": "rejected",
+                    "errors": [f"Teacher rejected material: {comments or 'No reason provided'}"],
+                    "execution_history": [event],
+                },
+            )
+
+        # 3. REQUEST_REVISION -> check bounded limits and loop
+        if rev_count >= max_rev:
+            reason = f"Escalated: Teacher requested revision, but maximum revision limit ({max_rev}) reached."
+            return Command(
+                goto="escalation",
+                update={
+                    "approval_status": "escalated",
+                    "final_approval_status": "ESCALATED",
+                    "teacher_id": teacher_id,
+                    "teacher_decision": "REQUEST_REVISION",
+                    "teacher_comments": comments,
+                    "teacher_decision_timestamp": timestamp,
+                    "approval_history": history,
+                    "workflow_status": "escalated",
+                    "errors": [reason],
+                    "execution_history": [event],
+                },
+            )
+
+        new_instructions = list(state.get("revision_instructions") or [])
+        if comments:
+            new_instructions.append(f"Teacher feedback: {comments}")
+
+        return Command(
+            goto="revision",
+            update={
+                "approval_status": "revision_requested",
+                "final_approval_status": "REVISION_REQUESTED",
+                "teacher_id": teacher_id,
+                "teacher_decision": "REQUEST_REVISION",
+                "teacher_comments": comments,
+                "teacher_decision_timestamp": timestamp,
+                "approval_history": history,
+                "revision_instructions": new_instructions,
+                "human_feedback": comments,
+                "workflow_status": "revising",
+                "execution_history": [event],
+            },
+        )
+
+    # ------------------------------------------------------------- Node Rejection
+    def rejection_node(self, state: EduAgentWorkflowState) -> dict[str, Any]:
+        """Node Rejection: Explicit terminal state for rejected material."""
+        reason = state.get("teacher_comments") or "Teacher rejected generated material."
+        logger.warning("[Node: Rejection] reason=%s", reason)
+        event = make_execution_event(
+            agent_name="Rejection Controller",
+            task_name="rejection",
+            status="completed",
+            input_summary=reason,
+            output_summary="Workflow routed to rejection terminal state; material unfinalized.",
+        )
+        return {
+            "workflow_status": "rejected",
+            "approval_status": "rejected",
+            "final_approval_status": "REJECTED",
+            "final_output": None,  # Rejected material must NEVER be finalized
+            "execution_history": [event],
+            "errors": [reason],
+        }
+
     # ------------------------------------------------------------- Node G
     def completion_node(self, state: EduAgentWorkflowState) -> dict[str, Any]:
         """Node G: Completion preparation packaging final output."""
@@ -476,7 +651,8 @@ class WorkflowNodeFactory:
         return {
             "final_output": final_output,
             "workflow_status": "completed",
-            "approval_status": "pending",  # Pending human approval in Phase 6
+            "approval_status": "approved",
+            "final_approval_status": "APPROVED",
             "execution_history": [event],
         }
 

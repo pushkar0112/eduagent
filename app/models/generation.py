@@ -47,6 +47,13 @@ class GenerationRequest(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         order_by="AgentExecutionRecord.started_at",
     )
 
+    teacher_approvals: Mapped[list[Any]] = relationship(
+        "TeacherApproval",
+        back_populates="generation_request",
+        cascade="all, delete-orphan",
+        order_by="TeacherApproval.created_at",
+    )
+
 
 class AgentExecutionRecord(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """Audit log for each agent's execution within a generation run."""

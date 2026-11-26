@@ -1,8 +1,9 @@
 # EduAgent architecture
 
-> Status: **Phase 1 (foundation) is implemented.** Components marked *planned*
-> are added in Phases 2-10 and are shown here so the target architecture is
-> explicit. This diagram is updated as each phase lands.
+> Status: **Phases 1-6 are implemented.** PDF ingestion, chunking, persistent ChromaDB,
+> 3 CrewAI agents, LangGraph StateGraph, A2A Question Verification Specialist, and
+> Human-in-the-Loop teacher approval interrupt/resume are operational. Components marked *planned*
+> are added in Phases 7-10.
 
 ## Target system
 
@@ -17,9 +18,9 @@ flowchart TB
     end
 
     subgraph Backend["FastAPI backend (port 8000)"]
-        API["REST API<br/>documents / generate / requests /<br/>approval / resume / n8n trigger"]
+        API["REST API<br/>documents / generate / requests /<br/>approvals / resume / n8n trigger"]
         AUTH["Teacher API-key authorization"]
-        LG["LangGraph Orchestrator<br/>typed shared state + conditional edges<br/>+ bounded revision loop + checkpointer"]
+        LG["LangGraph Orchestrator<br/>typed shared state + conditional edges<br/>+ bounded revision loop + checkpointer<br/>+ interrupt() & Command(resume=...)"]
         CREW["CrewAI Crew<br/>Content Analyst -> Quiz Creator -> Accuracy Reviewer"]
         RAG["RAG pipeline<br/>PyMuPDF -> chunking -> Gemini embeddings<br/>-> ChromaDB -> cited retrieval"]
         DB[("SQLite + SQLAlchemy<br/>requests, agents, passages,<br/>questions, reviews, conflicts,<br/>approvals, emails")]
@@ -55,27 +56,29 @@ flowchart TB
     LG --> SMTP
 ```
 
-## LangGraph workflow
+## LangGraph workflow with Human-in-the-Loop Interrupt
 
 ```mermaid
 stateDiagram-v2
-    [*] --> DocumentIngestion
-    DocumentIngestion --> RAGRetrieval
-    RAGRetrieval --> ContentAnalyst
+    [*] --> RAGRetrieval
+    RAGRetrieval --> ContentAnalyst: sufficient evidence
+    RAGRetrieval --> Escalation: insufficient evidence
     ContentAnalyst --> QuizCreator
     QuizCreator --> AccuracyReviewer
     AccuracyReviewer --> A2ASpecialistVerification
-    A2ASpecialistVerification --> ConflictEvidenceCheck
-    ConflictEvidenceCheck --> Revision: unsupported content
-    Revision --> QuizCreator: attempts < max
-    ConflictEvidenceCheck --> HumanEscalation: unresolved conflict
-    ConflictEvidenceCheck --> TeacherApproval: evidence sufficient
-    HumanEscalation --> TeacherApproval
-    TeacherApproval --> Revision: rejected
-    TeacherApproval --> N8NNotification: approved
-    N8NNotification --> EmailDelivery
-    EmailDelivery --> Completion
+    A2ASpecialistVerification --> DecisionRouter
+    DecisionRouter --> Revision: NEEDS_REVISION (attempts < max)
+    DecisionRouter --> Escalation: ESCALATE / Conflicting Evidence
+    DecisionRouter --> HumanApprovalInterrupt: APPROVED (agents agree)
+    HumanApprovalInterrupt --> TeacherDecision: pause for teacher input
+    TeacherDecision --> Completion: APPROVE
+    TeacherDecision --> Rejection: REJECT
+    TeacherDecision --> Revision: REQUEST_REVISION (attempts < max)
+    TeacherDecision --> Escalation: REQUEST_REVISION (attempts >= max)
+    Revision --> AccuracyReviewer
     Completion --> [*]
+    Rejection --> [*]
+    Escalation --> [*]
 ```
 
 `TeacherApproval` is implemented with LangGraph `interrupt()` and a persistent

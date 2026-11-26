@@ -1,0 +1,12 @@
+{
+  "approval_id": "req-hitl-approve-01",
+  "request_id": "req-hitl-approve-01",
+  "decision": "APPROVE",
+  "teacher_id": "Prof. Pushkar",
+  "comments": "The study notes are thorough and the OSPF questions correctly reference Dijkstra algorithm.",
+  "decision_timestamp": "2026-11-26T16:17:02.025331Z",
+  "workflow_status": "completed",
+  "approval_status": "approved",
+  "revisions_performed": 0,
+  "message": "Teacher decision 'APPROVE' recorded. Workflow transitioned to 'completed'."
+}

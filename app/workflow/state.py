@@ -89,8 +89,17 @@ class EduAgentWorkflowState(TypedDict, total=False):
     a2a_task_id: str | None
     a2a_agent_card: dict[str, Any] | None
 
-    # Approval and completion
-    approval_status: Literal["pending", "approved", "rejected", "escalated"]
+    # Approval and completion (Phase 6 HITL)
+    approval_status: Literal["pending", "approved", "rejected", "revision_requested", "escalated"]
+    approval_request_id: str | None
+    approval_thread_id: str | None
+    approval_required: bool
+    teacher_id: str | None
+    teacher_decision: Literal["APPROVE", "REJECT", "REQUEST_REVISION"] | None
+    teacher_comments: str | None
+    teacher_decision_timestamp: str | None
+    approval_history: list[dict[str, Any]]
+    final_approval_status: str | None
     human_feedback: str | None
     final_output: dict[str, Any] | None
 
@@ -101,9 +110,11 @@ class EduAgentWorkflowState(TypedDict, total=False):
         "analyzing",
         "generating_quiz",
         "reviewing",
+        "waiting_for_approval",
         "revising",
         "ready_for_completion",
         "completed",
+        "rejected",
         "escalated",
         "failed",
     ]

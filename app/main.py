@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.api.approvals import router as approvals_router
 from app.api.documents import router as documents_router
 from app.api.generation import router as generation_router
 from app.api.health import router as system_router
@@ -132,6 +133,7 @@ def create_app() -> FastAPI:
     app.include_router(documents_router, prefix="/api")
     app.include_router(rag_router, prefix="/api")
     app.include_router(generation_router, prefix="/api")
+    app.include_router(approvals_router, prefix="/api")
 
     @app.get("/", tags=["system"])
     def root() -> dict[str, str]:

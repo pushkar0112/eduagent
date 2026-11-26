@@ -129,6 +129,15 @@ class WorkflowExecutionService:
         try:
             final_state = self.graph.invoke(initial_state, config=config)
 
+            # Check if workflow paused at human_approval interrupt
+            snapshot = self.graph.get_state(config)
+            is_waiting = snapshot and "human_approval" in (snapshot.next or ())
+            current_status = (
+                "waiting_for_approval"
+                if is_waiting
+                else final_state.get("workflow_status", "completed")
+            )
+
             # Persist agent audit records in SQLite
             history: list[AgentExecutionResult] = final_state.get("execution_history", [])
             for h in history:
@@ -151,11 +160,12 @@ class WorkflowExecutionService:
             quiz = final_state.get("quiz_generation")
             review = final_state.get("accuracy_review")
 
-            req.status = final_state.get("workflow_status", "completed")
+            req.status = current_status
             req.notes_json = notes.model_dump() if notes else None
             req.quiz_json = quiz.model_dump() if quiz else None
             req.review_json = review.model_dump() if review else None
-            req.completed_at = datetime.now(UTC)
+            if not is_waiting:
+                req.completed_at = datetime.now(UTC)
             self.session.commit()
 
             return GenerationRunResponse(

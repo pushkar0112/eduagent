@@ -178,10 +178,13 @@ def test_graph_successful_approved_path(tmp_path) -> None:
     builder.add_conditional_edges(
         "accuracy_review",
         route_after_review,
-        {"completion": "completion", "revision": "revision", "escalation": "escalation"},
+        {"human_approval": "human_approval", "revision": "revision", "escalation": "escalation"},
     )
+    builder.add_node("human_approval", factory.human_approval_node)
+    builder.add_node("rejection", factory.rejection_node)
     builder.add_edge("revision", "accuracy_review")
     builder.add_edge("completion", END)
+    builder.add_edge("rejection", END)
     builder.add_edge("escalation", END)
 
     graph = builder.compile(checkpointer=saver)
@@ -196,7 +199,17 @@ def test_graph_successful_approved_path(tmp_path) -> None:
         "maximum_revisions": 2,
     }
     config = {"configurable": {"thread_id": "req-happy-1"}}
-    res = graph.invoke(initial, config=config)
+    # 1. First invocation hits the human_approval interrupt
+    graph.invoke(initial, config=config)
+    snap1 = graph.get_state(config)
+    assert snap1.next == ("human_approval",)
+
+    # 2. Resume with teacher APPROVE command
+    from langgraph.types import Command
+
+    res = graph.invoke(
+        Command(resume={"decision": "APPROVE", "teacher_id": "prof_smith"}), config=config
+    )
 
     assert res["workflow_status"] == "completed"
     assert res["final_output"] is not None

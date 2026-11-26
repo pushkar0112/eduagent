@@ -19,14 +19,14 @@ from app.workflow.state import EduAgentWorkflowState
 
 def test_routing_after_review_logic():
     """Verify routing decisions strictly handle verdicts, conflicts, and limits."""
-    # 1. Approved verdict routes to completion
+    # 1. Approved verdict routes to human_approval interrupt
     state_approved: EduAgentWorkflowState = {
         "reviewer_verdict": "APPROVED",
         "conflict_detected": False,
         "revision_count": 0,
         "maximum_revisions": 2,
     }
-    assert route_after_review(state_approved) == "completion"
+    assert route_after_review(state_approved) == "human_approval"
 
     # 2. Conflicting evidence forces escalation regardless of reviewer verdict
     state_conflict: EduAgentWorkflowState = {

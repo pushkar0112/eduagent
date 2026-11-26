@@ -22,7 +22,7 @@ def test_route_after_review_approved() -> None:
         "revision_count": 0,
         "maximum_revisions": 2,
     }
-    assert route_after_review(state) == "completion"
+    assert route_after_review(state) == "human_approval"
 
 
 def test_route_after_review_needs_revision_under_limit() -> None:

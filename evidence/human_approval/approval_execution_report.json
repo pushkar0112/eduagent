@@ -1,0 +1,39 @@
+{
+  "phase": "Phase 6 \u2013 Human-in-the-Loop Teacher Approval",
+  "timestamp": "2026-11-26T16:17:02.040918+00:00",
+  "langgraph_interrupt_mechanism": "langgraph.types.interrupt() and Command(resume=...)",
+  "teacher_identity": "Prof. Pushkar",
+  "scenarios_evaluated": [
+    {
+      "scenario": "APPROVE",
+      "request_id": "req-hitl-approve-01",
+      "decision": "APPROVE",
+      "comments": "The study notes are thorough and the OSPF questions correctly reference Dijkstra algorithm.",
+      "pre_resume_status": "waiting_for_approval",
+      "post_resume_status": "completed",
+      "approval_status": "approved",
+      "artifact": "teacher_approval.json"
+    },
+    {
+      "scenario": "REJECT",
+      "request_id": "req-hitl-reject-02",
+      "decision": "REJECT",
+      "comments": "Questions fail to address convergence time and metrics.",
+      "pre_resume_status": "waiting_for_approval",
+      "post_resume_status": "rejected",
+      "approval_status": "rejected",
+      "artifact": "teacher_rejection.json"
+    },
+    {
+      "scenario": "REQUEST_REVISION",
+      "request_id": "req-hitl-revision-03",
+      "decision": "REQUEST_REVISION",
+      "comments": "Add an explanation comparing OSPF area 0 backbone routing with non-backbone areas.",
+      "pre_resume_status": "waiting_for_approval",
+      "post_resume_status": "reviewing",
+      "revisions_performed": 1,
+      "artifact": "teacher_revision_request.json"
+    }
+  ],
+  "summary": "Real LangGraph interrupt and resume executed successfully for all three teacher approval decisions without restarting workflows."
+}

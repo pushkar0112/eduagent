@@ -1,0 +1,22 @@
+[
+  {
+    "id": "714a047a-610e-4d88-93d9-57ba9830a1f1",
+    "request_id": "req-hitl-approve-01",
+    "teacher_id": "Prof. Pushkar",
+    "decision": "APPROVE",
+    "comments": "The study notes are thorough and the OSPF questions correctly reference Dijkstra algorithm.",
+    "decision_timestamp": "2026-11-26T16:15:40.602611",
+    "revision_number": 0,
+    "created_at": "2026-11-26T16:15:40.602988"
+  },
+  {
+    "id": "2c7ece90-9ba2-4063-aa3d-0282ebfa2d2f",
+    "request_id": "req-hitl-approve-01",
+    "teacher_id": "Prof. Pushkar",
+    "decision": "APPROVE",
+    "comments": "The study notes are thorough and the OSPF questions correctly reference Dijkstra algorithm.",
+    "decision_timestamp": "2026-11-26T16:17:02.025331",
+    "revision_number": 0,
+    "created_at": "2026-11-26T16:17:02.025841"
+  }
+]

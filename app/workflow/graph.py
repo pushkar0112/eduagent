@@ -43,11 +43,18 @@ def build_study_generation_graph(
       ▼
     specialist_verification (A2A Protocol)
       │
-      ├── [APPROVED] ───────────────► completion ──► END
-      │
       ├── [NEEDS_REVISION & count < max] ──► revision ──► accuracy_review
       │
-      └── [ESCALATE or count >= max] ─────► escalation ──► END
+      ├── [ESCALATE or count >= max] ─────► escalation ──► END
+      │
+      ▼ [APPROVED]
+    human_approval (LangGraph interrupt)
+      │
+      ├── [APPROVE] ───────────────► completion ──► END
+      │
+      ├── [REJECT] ────────────────► rejection ──► END
+      │
+      └── [REQUEST_REVISION] ──────► revision ──► accuracy_review
     """
     factory = WorkflowNodeFactory(rag_service, llm=llm, specialist_client=specialist_client)
     builder = StateGraph(EduAgentWorkflowState)
@@ -58,8 +65,10 @@ def build_study_generation_graph(
     builder.add_node("quiz_generation", factory.quiz_generation_node)
     builder.add_node("accuracy_review", factory.accuracy_review_node)
     builder.add_node("specialist_verification", factory.specialist_verification_node)
+    builder.add_node("human_approval", factory.human_approval_node)
     builder.add_node("revision", factory.revision_node)
     builder.add_node("completion", factory.completion_node)
+    builder.add_node("rejection", factory.rejection_node)
     builder.add_node("escalation", factory.escalation_node)
 
     # Edges
@@ -84,7 +93,7 @@ def build_study_generation_graph(
         "specialist_verification",
         route_after_review,
         {
-            "completion": "completion",
+            "human_approval": "human_approval",
             "revision": "revision",
             "escalation": "escalation",
         },
@@ -95,6 +104,7 @@ def build_study_generation_graph(
 
     # Terminal states
     builder.add_edge("completion", END)
+    builder.add_edge("rejection", END)
     builder.add_edge("escalation", END)
 
     saver = checkpointer or get_checkpointer()

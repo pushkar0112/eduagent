@@ -1,0 +1,12 @@
+{
+  "approval_id": "req-hitl-revision-03",
+  "request_id": "req-hitl-revision-03",
+  "decision": "REQUEST_REVISION",
+  "teacher_id": "Prof. Pushkar",
+  "comments": "Add an explanation comparing OSPF area 0 backbone routing with non-backbone areas.",
+  "decision_timestamp": "2026-11-26T16:17:02.037512Z",
+  "workflow_status": "reviewing",
+  "approval_status": "revision_requested",
+  "revisions_performed": 1,
+  "message": "Teacher decision 'REQUEST_REVISION' recorded. Workflow transitioned to 'reviewing'."
+}
