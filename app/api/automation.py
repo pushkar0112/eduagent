@@ -16,6 +16,8 @@ from app.schemas.automation import (
     AutomationStatusResponse,
     TriggerDeliveryRequest,
     TriggerDeliveryResponse,
+    VerifyReceiptRequest,
+    VerifyReceiptResponse,
 )
 from app.schemas.common import TeacherIdentity
 from app.services.automation_service import AutomationService
@@ -76,6 +78,37 @@ def trigger_delivery(
         logger.warning("Delivery trigger failed validation: %s", e)
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(e),
+        ) from e
+
+
+@router.post(
+    "/verify-receipt",
+    response_model=VerifyReceiptResponse,
+    summary="Search mailbox to verify actual receipt of sent study materials",
+)
+def verify_receipt(
+    payload: VerifyReceiptRequest,
+    _: Annotated[None, Depends(require_n8n_secret)],
+    db: Annotated[Session, Depends(get_db)],
+) -> VerifyReceiptResponse:
+    """Inspect actual mailbox via IMAP to verify delivery by correlation token.
+
+    Returns verified=true only when the email with matching correlation token and recipient is found.
+    Never manufactures receipt evidence.
+    """
+    service = AutomationService(db)
+    try:
+        res = service.verify_inbox_receipt(
+            execution_id=payload.execution_id,
+            correlation_token=payload.correlation_token,
+            timeout_seconds=payload.timeout_seconds,
+        )
+        return VerifyReceiptResponse(**res)
+    except ValueError as e:
+        logger.warning("Verify receipt failed: %s", e)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e),
         ) from e
 

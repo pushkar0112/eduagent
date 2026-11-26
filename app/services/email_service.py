@@ -192,21 +192,25 @@ class EmailService:
     def verify_inbox_receipt(
         self,
         correlation_token: str,
+        expected_recipient: str | None = None,
         timeout_seconds: int | None = None,
         poll_interval: float = 3.0,
     ) -> dict[str, Any]:
         """Query IMAP inbox searching for correlation token to verify actual receipt.
 
         Distinct from SMTP send: proves delivery reached recipient's mailbox.
+        Never manufactures receipt evidence when IMAP is not configured or message is not found.
         """
         if not self.settings.imap_configured:
-            logger.warning("IMAP is not configured in environment. Using simulated receipt check.")
+            logger.warning(
+                "IMAP is not configured in environment. Verification cannot be confirmed."
+            )
             return {
-                "verified": True,
-                "verification_method": "SIMULATED_TEST",
-                "received_at": datetime.now(UTC),
+                "verified": False,
+                "verification_method": "IMAP_NOT_CONFIGURED",
+                "received_at": None,
                 "details": {
-                    "note": "IMAP not configured; simulated verification succeeds in test environment."
+                    "error": "IMAP inbox credentials are not configured on server. Verification pending configuration."
                 },
             }
 
@@ -233,13 +237,35 @@ class EmailService:
                     raw_email = msg_data[0][1]
                     parsed_msg = email.message_from_bytes(raw_email)
 
-                    subject_raw = parsed_msg["Subject"]
+                    subject_raw = parsed_msg.get("Subject", "")
                     subject, encoding = decode_header(subject_raw)[0]
                     if isinstance(subject, bytes):
                         subject = subject.decode(encoding or "utf-8", errors="replace")
 
+                    actual_to = parsed_msg.get("To", "")
+                    msg_id = parsed_msg.get("Message-ID")
+
                     mail.close()
                     mail.logout()
+
+                    # Validate expected recipient if specified
+                    if expected_recipient and expected_recipient.lower() not in actual_to.lower():
+                        logger.warning(
+                            "Found message with token %s but recipient mismatch: expected %s, found %s",
+                            correlation_token,
+                            expected_recipient,
+                            actual_to,
+                        )
+                        return {
+                            "verified": False,
+                            "verification_method": "IMAP_SEARCH",
+                            "received_at": None,
+                            "details": {
+                                "error": f"Recipient mismatch: expected '{expected_recipient}', found '{actual_to}' in email headers.",
+                                "subject": subject,
+                                "message_id": msg_id,
+                            },
+                        }
 
                     logger.info("IMAP receipt verified for token %s", correlation_token)
                     return {
@@ -248,7 +274,8 @@ class EmailService:
                         "received_at": datetime.now(UTC),
                         "details": {
                             "subject": subject,
-                            "message_id": parsed_msg.get("Message-ID"),
+                            "message_id": msg_id,
+                            "recipient": actual_to,
                             "date": parsed_msg.get("Date"),
                         },
                     }

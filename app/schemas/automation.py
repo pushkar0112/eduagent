@@ -96,6 +96,31 @@ class AutomationCallbackResponse(BaseModel):
     message: str
 
 
+class VerifyReceiptRequest(BaseModel):
+    """Payload to trigger actual mailbox search and verify receipt."""
+
+    execution_id: str = Field(..., description="Automation execution ID")
+    correlation_token: str = Field(..., description="Unique correlation token embedded in email")
+    timeout_seconds: int = Field(
+        default=5, ge=1, le=120, description="Max polling timeout in seconds"
+    )
+
+
+class VerifyReceiptResponse(BaseModel):
+    """Result of searching the mailbox."""
+
+    verified: bool
+    execution_id: str
+    correlation_token: str
+    recipient_email: str | None = None
+    message_id: str | None = None
+    subject: str | None = None
+    received_at: datetime | None = None
+    verification_method: str
+    verification_details: dict[str, Any] = Field(default_factory=dict)
+    message: str
+
+
 class AutomationStatusResponse(BaseModel):
     """Status details of delivery execution for a generation request."""
 

@@ -1,11 +1,11 @@
 {
-  "request_id": "d467a5f9-8c55-4bb5-9b7b-90049a6e0af6",
-  "document_id": "8c40e0c4-d8f4-4e08-93ff-27e3fc74b9d8",
+  "request_id": "2c42c848-9183-414e-b83c-37bf38e26efa",
+  "document_id": "e03b1877-21b7-4141-9fcb-94feb0179fa1",
   "chapter_topic": "Photosynthesis and the Calvin Cycle",
   "approval_status": "approved",
   "teacher_decision": "APPROVE",
   "teacher_id": "Prof. Elena Vance",
-  "approved_at": "2026-11-26T16:31:19.331034Z",
+  "approved_at": "2026-11-26T16:46:04.806392Z",
   "teacher_comments": "Excellent accuracy, question distractor clarity, and verified textbook page citations. Approved for distribution to biology class.",
   "study_notes": {
     "summary": "Photosynthesis converts solar energy into chemical energy stored in sugars. The process occurs in two phases: the light reactions in thylakoid membranes and the Calvin cycle in the stroma.",
@@ -60,6 +60,6 @@
     "mcq_count": 3,
     "descriptive_count": 2,
     "difficulty": "Medium",
-    "approval_id": "3d8b8e63-916a-4eaa-87a0-a6983c200e4e"
+    "approval_id": "2620ad7c-4775-46de-9ab2-7fc079964ef9"
   }
 }

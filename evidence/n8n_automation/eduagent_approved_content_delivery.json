@@ -236,11 +236,76 @@
         "unit": "seconds"
       },
       "id": "9",
-      "name": "Wait for Mailbox Ingestion",
+      "name": "Wait for Ingestion",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1,
       "position": [
         2000,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/automation/verify-receipt",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Secret",
+              "value": "={{ $env.N8N_SHARED_SECRET }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "execution_id",
+              "value": "={{ $('Format Email & Token').item.json.execution_id }}"
+            },
+            {
+              "name": "correlation_token",
+              "value": "={{ $('Format Email & Token').item.json.correlation_token }}"
+            },
+            {
+              "name": "timeout_seconds",
+              "value": 10
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "10",
+      "name": "Call Inbox Verification API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        2220,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.verified }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "11",
+      "name": "Is Receipt Verified?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2440,
         180
       ]
     },
@@ -278,27 +343,80 @@
             },
             {
               "name": "correlation_token",
-              "value": "={{ $('Format Email & Token').item.json.correlation_token }}"
+              "value": "={{ $('Call Inbox Verification API').item.json.correlation_token }}"
+            },
+            {
+              "name": "message_id",
+              "value": "={{ $('Call Inbox Verification API').item.json.message_id }}"
             },
             {
               "name": "verification_method",
-              "value": "IMAP_SEARCH"
+              "value": "={{ $('Call Inbox Verification API').item.json.verification_method }}"
             },
             {
               "name": "verification_details",
-              "value": "={{ { status: 'verified', verified_at: new Date().toISOString() } }}"
+              "value": "={{ $('Call Inbox Verification API').item.json.verification_details }}"
             }
           ]
         },
         "options": {}
       },
-      "id": "10",
+      "id": "12",
       "name": "Notify Receipt Verified",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
       "position": [
-        2220,
-        180
+        2680,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/automation/callbacks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Secret",
+              "value": "={{ $env.N8N_SHARED_SECRET }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "event_type",
+              "value": "execution-failed"
+            },
+            {
+              "name": "request_id",
+              "value": "={{ $('Format Email & Token').item.json.request_id }}"
+            },
+            {
+              "name": "execution_id",
+              "value": "={{ $('Format Email & Token').item.json.execution_id }}"
+            },
+            {
+              "name": "error_message",
+              "value": "={{ $('Call Inbox Verification API').item.json.message || 'Inbox verification timed out or message not found.' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "13",
+      "name": "Notify Verification Failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        2680,
+        280
       ]
     },
     {
@@ -341,7 +459,7 @@
         },
         "options": {}
       },
-      "id": "11",
+      "id": "14",
       "name": "Notify Policy Violation",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
@@ -440,18 +558,47 @@
       "main": [
         [
           {
-            "node": "Wait for Mailbox Ingestion",
+            "node": "Wait for Ingestion",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Wait for Mailbox Ingestion": {
+    "Wait for Ingestion": {
+      "main": [
+        [
+          {
+            "node": "Call Inbox Verification API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Inbox Verification API": {
+      "main": [
+        [
+          {
+            "node": "Is Receipt Verified?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Receipt Verified?": {
       "main": [
         [
           {
             "node": "Notify Receipt Verified",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Verification Failed",
             "type": "main",
             "index": 0
           }

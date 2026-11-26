@@ -1,9 +1,9 @@
 {
-  "execution_id": "a4252720-b05d-4680-b00b-82718ba72371",
-  "request_id": "d467a5f9-8c55-4bb5-9b7b-90049a6e0af6",
+  "execution_id": "722bfcae-3736-4d08-a28c-43304fca3a3b",
+  "request_id": "2c42c848-9183-414e-b83c-37bf38e26efa",
   "status": "TRIGGERED",
   "recipient_email": "biology-undergrads@eduagent.internal",
-  "idempotency_key": "delivery-d467a5f9",
-  "triggered_at": "2026-11-26T16:31:19.334460Z",
+  "idempotency_key": "delivery-2c42c848",
+  "triggered_at": "2026-11-26T16:46:04.811357Z",
   "message": "Automation delivery triggered successfully."
 }

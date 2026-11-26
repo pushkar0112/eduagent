@@ -1,11 +1,11 @@
 {
-  "execution_id": "a4252720-b05d-4680-b00b-82718ba72371",
-  "request_id": "d467a5f9-8c55-4bb5-9b7b-90049a6e0af6",
-  "approval_id": "3d8b8e63-916a-4eaa-87a0-a6983c200e4e",
-  "idempotency_key": "delivery-d467a5f9",
-  "status": "RECEIPT_VERIFIED",
+  "execution_id": "722bfcae-3736-4d08-a28c-43304fca3a3b",
+  "request_id": "2c42c848-9183-414e-b83c-37bf38e26efa",
+  "approval_id": "2620ad7c-4775-46de-9ab2-7fc079964ef9",
+  "idempotency_key": "delivery-2c42c848",
+  "status": "FAILED",
   "recipient_email": "biology-undergrads@eduagent.internal",
-  "triggered_at": "2026-11-26T16:31:19.334460",
-  "completed_at": "2026-11-26T16:31:19.354098",
-  "error_message": null
+  "triggered_at": "2026-11-26T16:46:04.811357",
+  "completed_at": "2026-11-26T16:46:04.831464",
+  "error_message": "Inbox receipt verification timed out."
 }

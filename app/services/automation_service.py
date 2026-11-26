@@ -271,6 +271,69 @@ class AutomationService:
         self.session.commit()
         return AutomationStatus(execution.status)
 
+    def verify_inbox_receipt(
+        self,
+        execution_id: str,
+        correlation_token: str,
+        timeout_seconds: int = 5,
+    ) -> dict[str, Any]:
+        """Search the mailbox for correlation token and recipient, verifying true receipt."""
+        execution = self.session.get(AutomationExecution, execution_id)
+        if not execution:
+            raise ValueError(f"Automation execution '{execution_id}' not found.")
+
+        recipient = execution.recipient_email
+
+        # Call real email service IMAP search
+        res = self.email_service.verify_inbox_receipt(
+            correlation_token=correlation_token,
+            expected_recipient=recipient,
+            timeout_seconds=timeout_seconds,
+        )
+
+        verified = bool(res.get("verified"))
+        now = datetime.now(UTC)
+
+        # Retrieve latest delivery record
+        stmt = (
+            select(EmailDelivery)
+            .where(EmailDelivery.execution_id == execution.id)
+            .order_by(EmailDelivery.created_at.desc())
+        )
+        delivery = self.session.scalars(stmt).first()
+
+        if verified:
+            execution.status = AutomationStatus.RECEIPT_VERIFIED.value
+            execution.completed_at = now
+            if delivery:
+                delivery.delivery_status = DeliveryStatus.RECEIPT_VERIFIED.value
+                delivery.received_at = res.get("received_at", now)
+                delivery.verification_method = res.get("verification_method", "IMAP_SEARCH")
+                delivery.verification_details = res.get("details", {})
+                if res.get("details", {}).get("message_id"):
+                    delivery.message_id = res["details"]["message_id"]
+        else:
+            if delivery:
+                delivery.verification_details = res.get("details", {})
+
+        self.session.commit()
+
+        details = res.get("details", {})
+        return {
+            "verified": verified,
+            "execution_id": execution.id,
+            "correlation_token": correlation_token,
+            "recipient_email": recipient,
+            "message_id": details.get("message_id") if isinstance(details, dict) else None,
+            "subject": details.get("subject") if isinstance(details, dict) else None,
+            "received_at": res.get("received_at"),
+            "verification_method": res.get("verification_method", "IMAP_SEARCH"),
+            "verification_details": details if isinstance(details, dict) else {},
+            "message": "Mailbox receipt verified successfully."
+            if verified
+            else f"Receipt not verified: {details.get('error', 'Message not found in inbox')}",
+        }
+
     def execute_direct_delivery_and_verification(
         self,
         execution_id: str,

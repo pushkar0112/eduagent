@@ -1,18 +1,18 @@
 {
-  "delivery_id": "10dfc96b-c988-4780-aca7-be8717fa99ef",
-  "correlation_token": "EDU-d467a5f9-11e780612fcf",
-  "delivery_status": "RECEIPT_VERIFIED",
-  "received_at": "2026-11-26T16:31:19.354084",
-  "verification_method": "SIMULATED_TEST",
+  "delivery_id": "748f2758-6afb-490a-ae31-61796e5d10d6",
+  "correlation_token": "EDU-2c42c848-c8d796ad133d",
+  "delivery_status": "RECEIPT_TIMEOUT",
+  "received_at": null,
+  "verification_method": null,
   "verification_details": {
-    "note": "IMAP not configured; simulated verification succeeds in test environment."
+    "error": "IMAP inbox credentials are not configured on server. Verification pending configuration."
   },
   "raw_verification": {
-    "verified": true,
-    "verification_method": "SIMULATED_TEST",
-    "received_at": "2026-11-26T16:31:19.354084+00:00",
+    "verified": false,
+    "verification_method": "IMAP_NOT_CONFIGURED",
+    "received_at": null,
     "details": {
-      "note": "IMAP not configured; simulated verification succeeds in test environment."
+      "error": "IMAP inbox credentials are not configured on server. Verification pending configuration."
     }
   }
 }

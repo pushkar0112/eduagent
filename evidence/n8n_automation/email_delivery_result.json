@@ -1,17 +1,17 @@
 {
-  "delivery_id": "10dfc96b-c988-4780-aca7-be8717fa99ef",
-  "execution_id": "a4252720-b05d-4680-b00b-82718ba72371",
+  "delivery_id": "748f2758-6afb-490a-ae31-61796e5d10d6",
+  "execution_id": "722bfcae-3736-4d08-a28c-43304fca3a3b",
   "recipient_email": "biology-undergrads@eduagent.internal",
-  "subject": "[EduAgent] Study Materials & Quiz: Photosynthesis and the Calvin Cycle [EDU-d467a5f9-11e780612fcf]",
-  "correlation_token": "EDU-d467a5f9-11e780612fcf",
-  "message_id": "<EDU-d467a5f9-11e780612fcf@smtp.gmail.com>",
-  "delivery_status": "RECEIPT_VERIFIED",
-  "sent_at": "2026-11-26T16:31:19.353371",
+  "subject": "[EduAgent] Study Materials & Quiz: Photosynthesis and the Calvin Cycle [EDU-2c42c848-c8d796ad133d]",
+  "correlation_token": "EDU-2c42c848-c8d796ad133d",
+  "message_id": "<EDU-2c42c848-c8d796ad133d@smtp.gmail.com>",
+  "delivery_status": "RECEIPT_TIMEOUT",
+  "sent_at": "2026-11-26T16:46:04.830500",
   "send_result": {
     "status": "SENT",
-    "message_id": "<EDU-d467a5f9-11e780612fcf@smtp.gmail.com>",
-    "correlation_token": "EDU-d467a5f9-11e780612fcf",
-    "sent_at": "2026-11-26T16:31:19.353371+00:00",
+    "message_id": "<EDU-2c42c848-c8d796ad133d@smtp.gmail.com>",
+    "correlation_token": "EDU-2c42c848-c8d796ad133d",
+    "sent_at": "2026-11-26T16:46:04.830500+00:00",
     "is_simulated": true
   }
 }
