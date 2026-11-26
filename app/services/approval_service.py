@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
 from app.db.base import new_uuid
+from app.logging_config import get_logger
 from app.models.approval import TeacherApproval
 from app.models.generation import GenerationRequest
 from app.rag.service import RAGService
@@ -23,6 +24,8 @@ from app.schemas.approval import (
 )
 from app.workflow.checkpointer import get_checkpointer
 from app.workflow.graph import build_study_generation_graph
+
+logger = get_logger(__name__)
 
 
 class ApprovalService:
@@ -200,6 +203,21 @@ class ApprovalService:
         if new_status in ("completed", "rejected", "escalated"):
             req.completed_at = now
         self.session.commit()
+
+        # If approved and n8n webhook is configured, optionally trigger delivery
+        if decision_req.decision.value == "APPROVE" and self.settings.n8n_webhook_url:
+            try:
+                from app.services.automation_service import AutomationService
+
+                auto_service = AutomationService(self.session, settings=self.settings)
+                recipient = self.settings.email_test_inbox or "student@example.com"
+                auto_service.trigger_delivery(
+                    request_id=approval_id,
+                    recipient_email=str(recipient),
+                )
+            except Exception as e:
+                # Do not block approval resumption if webhook notification fails
+                logger.warning("Auto-trigger of delivery after approval failed: %s", e)
 
         msg = f"Teacher decision '{decision_req.decision.value}' recorded. Workflow transitioned to '{new_status}'."
 

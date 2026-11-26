@@ -1,0 +1,65 @@
+{
+  "request_id": "d467a5f9-8c55-4bb5-9b7b-90049a6e0af6",
+  "document_id": "8c40e0c4-d8f4-4e08-93ff-27e3fc74b9d8",
+  "chapter_topic": "Photosynthesis and the Calvin Cycle",
+  "approval_status": "approved",
+  "teacher_decision": "APPROVE",
+  "teacher_id": "Prof. Elena Vance",
+  "approved_at": "2026-11-26T16:31:19.331034Z",
+  "teacher_comments": "Excellent accuracy, question distractor clarity, and verified textbook page citations. Approved for distribution to biology class.",
+  "study_notes": {
+    "summary": "Photosynthesis converts solar energy into chemical energy stored in sugars. The process occurs in two phases: the light reactions in thylakoid membranes and the Calvin cycle in the stroma.",
+    "learning_objectives": [
+      "Trace the path of electrons from water through PS II and PS I to NADPH.",
+      "Explain the role of RuBisCO in carbon fixation during the Calvin cycle."
+    ],
+    "key_concepts": [
+      "Light-dependent reactions synthesize ATP and NADPH.",
+      "The Calvin cycle fixes CO2 into glyceraldehyde-3-phosphate (G3P)."
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "What is the primary electron donor in the light reactions of photosynthesis?",
+        "question_type": "MCQ",
+        "options": [
+          "H2O",
+          "CO2",
+          "NADPH",
+          "ATP"
+        ],
+        "correct_answer": "H2O",
+        "explanation": "Enzymes in Photosystem II split water molecules, providing electrons to the electron transport chain."
+      },
+      {
+        "question": "Which enzyme catalyzes the initial carbon fixation step in the Calvin cycle?",
+        "question_type": "MCQ",
+        "options": [
+          "RuBisCO",
+          "PEP Carboxylase",
+          "ATP Synthase",
+          "Pyruvate Kinase"
+        ],
+        "correct_answer": "RuBisCO",
+        "explanation": "Ribulose-1,5-bisphosphate carboxylase-oxygenase (RuBisCO) fixes CO2 onto RuBP."
+      }
+    ]
+  },
+  "citations": [
+    {
+      "page_number": 194,
+      "snippet": "Photosystem II absorbs light at 680 nm and oxidizes water to replace excited electrons."
+    },
+    {
+      "page_number": 201,
+      "snippet": "RuBisCO catalyzes the addition of CO2 to ribulose bisphosphate during carbon fixation."
+    }
+  ],
+  "metadata": {
+    "mcq_count": 3,
+    "descriptive_count": 2,
+    "difficulty": "Medium",
+    "approval_id": "3d8b8e63-916a-4eaa-87a0-a6983c200e4e"
+  }
+}

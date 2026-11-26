@@ -1,0 +1,18 @@
+{
+  "delivery_id": "10dfc96b-c988-4780-aca7-be8717fa99ef",
+  "correlation_token": "EDU-d467a5f9-11e780612fcf",
+  "delivery_status": "RECEIPT_VERIFIED",
+  "received_at": "2026-11-26T16:31:19.354084",
+  "verification_method": "SIMULATED_TEST",
+  "verification_details": {
+    "note": "IMAP not configured; simulated verification succeeds in test environment."
+  },
+  "raw_verification": {
+    "verified": true,
+    "verification_method": "SIMULATED_TEST",
+    "received_at": "2026-11-26T16:31:19.354084+00:00",
+    "details": {
+      "note": "IMAP not configured; simulated verification succeeds in test environment."
+    }
+  }
+}

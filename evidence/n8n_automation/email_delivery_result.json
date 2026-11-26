@@ -1,0 +1,17 @@
+{
+  "delivery_id": "10dfc96b-c988-4780-aca7-be8717fa99ef",
+  "execution_id": "a4252720-b05d-4680-b00b-82718ba72371",
+  "recipient_email": "biology-undergrads@eduagent.internal",
+  "subject": "[EduAgent] Study Materials & Quiz: Photosynthesis and the Calvin Cycle [EDU-d467a5f9-11e780612fcf]",
+  "correlation_token": "EDU-d467a5f9-11e780612fcf",
+  "message_id": "<EDU-d467a5f9-11e780612fcf@smtp.gmail.com>",
+  "delivery_status": "RECEIPT_VERIFIED",
+  "sent_at": "2026-11-26T16:31:19.353371",
+  "send_result": {
+    "status": "SENT",
+    "message_id": "<EDU-d467a5f9-11e780612fcf@smtp.gmail.com>",
+    "correlation_token": "EDU-d467a5f9-11e780612fcf",
+    "sent_at": "2026-11-26T16:31:19.353371+00:00",
+    "is_simulated": true
+  }
+}

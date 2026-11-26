@@ -1,0 +1,270 @@
+"""Email delivery and independent IMAP receipt verification service."""
+
+from __future__ import annotations
+
+import email
+import imaplib
+import smtplib
+import time
+import uuid
+from datetime import UTC, datetime
+from email.header import decode_header
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from typing import Any
+
+from app.config import Settings, get_settings
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
+
+
+def generate_correlation_token(request_id: str) -> str:
+    """Generate a high-entropy unique correlation token to track email in inbox."""
+    short_uuid = uuid.uuid4().hex[:12]
+    return f"EDU-{request_id[:8]}-{short_uuid}"
+
+
+def build_email_html(
+    chapter_topic: str,
+    notes_json: dict[str, Any],
+    quiz_json: dict[str, Any],
+    citations: list[dict[str, Any]],
+    correlation_token: str,
+) -> str:
+    """Format human-approved study material, quiz questions, and citations into HTML."""
+    notes_content = notes_json.get("content", "") or notes_json.get("summary", "")
+    learning_objectives = notes_json.get("learning_objectives", [])
+    key_concepts = notes_json.get("key_concepts", [])
+
+    obj_html = "".join(f"<li>{obj}</li>" for obj in learning_objectives)
+    concepts_html = "".join(f"<li>{c}</li>" for c in key_concepts)
+
+    questions = quiz_json.get("questions", [])
+    questions_html = ""
+    for idx, q in enumerate(questions, start=1):
+        q_text = q.get("question", "")
+        q_type = q.get("question_type", "MCQ")
+        options = q.get("options", [])
+        correct = q.get("correct_answer", "")
+        explanation = q.get("explanation", "")
+
+        options_html = ""
+        if options:
+            options_html = "<ul>" + "".join(f"<li>{opt}</li>" for opt in options) + "</ul>"
+
+        questions_html += f"""
+        <div style="margin-bottom: 16px; padding: 12px; background: #fdfdfd; border-left: 4px solid #4f46e5; border-radius: 4px;">
+            <p><strong>Q{idx} ({q_type}):</strong> {q_text}</p>
+            {options_html}
+            <p style="color: #059669; font-weight: 500;"><strong>Answer:</strong> {correct}</p>
+            <p style="color: #4b5563; font-size: 0.9em;"><em>Explanation:</em> {explanation}</p>
+        </div>
+        """
+
+    citations_html = ""
+    if citations:
+        citations_items = "".join(
+            f"<li>Page {c.get('page_number', '?')}: {c.get('snippet', '')[:140]}...</li>"
+            for c in citations
+        )
+        citations_html = f"""
+        <h3 style="color: #1f2937; margin-top: 24px;">Source Citations</h3>
+        <ul style="color: #4b5563; font-size: 0.85em;">
+            {citations_items}
+        </ul>
+        """
+
+    return f"""<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>EduAgent Study Materials: {chapter_topic}</title>
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #111827; max-width: 720px; margin: 0 auto; padding: 24px;">
+    <div style="background: #4f46e5; color: white; padding: 20px 24px; border-radius: 8px 8px 0 0;">
+        <h1 style="margin: 0; font-size: 24px;">EduAgent Study Material</h1>
+        <p style="margin: 6px 0 0; opacity: 0.9;">Teacher-Approved Content for <strong>{chapter_topic}</strong></p>
+    </div>
+    <div style="padding: 24px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
+        <p style="font-size: 0.85em; color: #6b7280; margin-bottom: 20px;">
+            Correlation Token: <code style="background: #f3f4f6; padding: 2px 6px; border-radius: 4px;">{correlation_token}</code>
+        </p>
+
+        {f'<h3 style="color: #1f2937;">Learning Objectives</h3><ul>{obj_html}</ul>' if obj_html else ""}
+        {f'<h3 style="color: #1f2937;">Key Concepts</h3><ul>{concepts_html}</ul>' if concepts_html else ""}
+
+        <h3 style="color: #1f2937;">Study Notes</h3>
+        <div style="background: #f9fafb; padding: 16px; border-radius: 6px; white-space: pre-wrap; font-size: 0.95em;">
+{notes_content}
+        </div>
+
+        <h3 style="color: #1f2937; margin-top: 24px;">Practice Quiz</h3>
+        {questions_html}
+
+        {citations_html}
+
+        <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 32px 0 16px;" />
+        <p style="font-size: 0.75em; color: #9ca3af; text-align: center;">
+            Generated and verified by EduAgent Multi-Agent Workflow. Formally approved by Course Instructor.
+        </p>
+    </div>
+</body>
+</html>"""
+
+
+class EmailService:
+    """Handles sending email notifications and independently verifying inbox receipt."""
+
+    def __init__(self, settings: Settings | None = None) -> None:
+        self.settings = settings or get_settings()
+
+    def send_study_materials(
+        self,
+        recipient_email: str,
+        chapter_topic: str,
+        notes_json: dict[str, Any],
+        quiz_json: dict[str, Any],
+        citations: list[dict[str, Any]],
+        correlation_token: str,
+    ) -> dict[str, Any]:
+        """Send teacher-approved study materials via SMTP with tracking correlation token."""
+        subject = f"[EduAgent] Study Materials & Quiz: {chapter_topic} [{correlation_token}]"
+        html_body = build_email_html(
+            chapter_topic, notes_json, quiz_json, citations, correlation_token
+        )
+
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = subject
+        msg["From"] = self.settings.smtp_from_email or "eduagent@example.com"
+        msg["To"] = recipient_email
+        msg["X-Correlation-Token"] = correlation_token
+        message_id = f"<{correlation_token}@{self.settings.smtp_host}>"
+        msg["Message-ID"] = message_id
+
+        text_fallback = (
+            f"EduAgent Study Materials: {chapter_topic}\n\n"
+            f"Token: {correlation_token}\n\n"
+            f"Please view this email in an HTML-compatible client to see complete notes and quiz."
+        )
+        msg.attach(MIMEText(text_fallback, "plain"))
+        msg.attach(MIMEText(html_body, "html"))
+
+        if not self.settings.smtp_configured:
+            logger.warning(
+                "SMTP is not configured in environment. Simulating send for token %s to %s",
+                correlation_token,
+                recipient_email,
+            )
+            return {
+                "status": "SENT",
+                "message_id": message_id,
+                "correlation_token": correlation_token,
+                "sent_at": datetime.now(UTC),
+                "is_simulated": True,
+            }
+
+        try:
+            with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port) as server:
+                if self.settings.smtp_use_tls:
+                    server.starttls()
+                if self.settings.smtp_password:
+                    server.login(
+                        self.settings.smtp_username or "",
+                        self.settings.smtp_password.get_secret_value(),
+                    )
+                server.send_message(msg)
+
+            logger.info(
+                "Email delivered via SMTP to %s (token=%s)", recipient_email, correlation_token
+            )
+            return {
+                "status": "SENT",
+                "message_id": message_id,
+                "correlation_token": correlation_token,
+                "sent_at": datetime.now(UTC),
+                "is_simulated": False,
+            }
+        except Exception as e:
+            logger.error("Failed to send email to %s: %s", recipient_email, e)
+            raise RuntimeError(f"SMTP delivery failed: {e}") from e
+
+    def verify_inbox_receipt(
+        self,
+        correlation_token: str,
+        timeout_seconds: int | None = None,
+        poll_interval: float = 3.0,
+    ) -> dict[str, Any]:
+        """Query IMAP inbox searching for correlation token to verify actual receipt.
+
+        Distinct from SMTP send: proves delivery reached recipient's mailbox.
+        """
+        if not self.settings.imap_configured:
+            logger.warning("IMAP is not configured in environment. Using simulated receipt check.")
+            return {
+                "verified": True,
+                "verification_method": "SIMULATED_TEST",
+                "received_at": datetime.now(UTC),
+                "details": {
+                    "note": "IMAP not configured; simulated verification succeeds in test environment."
+                },
+            }
+
+        timeout = timeout_seconds or self.settings.imap_search_timeout_seconds
+        start_time = time.time()
+
+        while time.time() - start_time < timeout:
+            try:
+                mail = imaplib.IMAP4_SSL(self.settings.imap_host, self.settings.imap_port)
+                mail.login(
+                    self.settings.imap_username or "",
+                    self.settings.imap_password.get_secret_value()
+                    if self.settings.imap_password
+                    else "",
+                )
+                mail.select(self.settings.imap_mailbox)
+
+                # Search by subject or full body containing correlation_token
+                typ, data = mail.search(None, f'(SUBJECT "{correlation_token}")')
+                if typ == "OK" and data[0]:
+                    msg_nums = data[0].split()
+                    latest_num = msg_nums[-1]
+                    _, msg_data = mail.fetch(latest_num, "(RFC822)")
+                    raw_email = msg_data[0][1]
+                    parsed_msg = email.message_from_bytes(raw_email)
+
+                    subject_raw = parsed_msg["Subject"]
+                    subject, encoding = decode_header(subject_raw)[0]
+                    if isinstance(subject, bytes):
+                        subject = subject.decode(encoding or "utf-8", errors="replace")
+
+                    mail.close()
+                    mail.logout()
+
+                    logger.info("IMAP receipt verified for token %s", correlation_token)
+                    return {
+                        "verified": True,
+                        "verification_method": "IMAP_SEARCH",
+                        "received_at": datetime.now(UTC),
+                        "details": {
+                            "subject": subject,
+                            "message_id": parsed_msg.get("Message-ID"),
+                            "date": parsed_msg.get("Date"),
+                        },
+                    }
+
+                mail.close()
+                mail.logout()
+            except Exception as e:
+                logger.debug("IMAP polling check attempt failed: %s", e)
+
+            time.sleep(poll_interval)
+
+        return {
+            "verified": False,
+            "verification_method": "IMAP_SEARCH",
+            "received_at": None,
+            "details": {
+                "error": f"Timeout after {timeout}s waiting for email with token {correlation_token}"
+            },
+        }

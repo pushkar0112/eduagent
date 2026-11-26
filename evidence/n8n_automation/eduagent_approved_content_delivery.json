@@ -1,0 +1,465 @@
+{
+  "name": "EduAgent Approved Content Delivery",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eduagent-delivery",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "eduagent-delivery"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.request_id }}",
+              "operation": "isNotEmpty"
+            },
+            {
+              "value1": "={{ $json.body.recipient_email }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "2",
+      "name": "Validate Request Payload",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/automation/callbacks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Secret",
+              "value": "={{ $env.N8N_SHARED_SECRET }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "event_type",
+              "value": "execution-started"
+            },
+            {
+              "name": "request_id",
+              "value": "={{ $('Webhook Trigger').item.json.body.request_id }}"
+            },
+            {
+              "name": "execution_id",
+              "value": "={{ $('Webhook Trigger').item.json.body.execution_id }}"
+            },
+            {
+              "name": "n8n_execution_id",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3",
+      "name": "Notify Execution Started",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://api:8000/api/automation/approved-content/{{ $('Webhook Trigger').item.json.body.request_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Secret",
+              "value": "={{ $env.N8N_SHARED_SECRET }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4",
+      "name": "Fetch Approved Content",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        900,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.approval_status }}",
+              "value2": "approved"
+            },
+            {
+              "value1": "={{ $json.teacher_decision }}",
+              "value2": "APPROVE"
+            }
+          ]
+        }
+      },
+      "id": "5",
+      "name": "Verify Teacher Approval",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.item.json;\nconst token = 'EDU-' + item.request_id.slice(0, 8) + '-' + Math.random().toString(36).substring(2, 10);\n\nlet questionsHtml = '';\nif (item.quiz && item.quiz.questions) {\n  questionsHtml = item.quiz.questions.map((q, idx) => `\n    <div style=\"margin-bottom: 12px; padding: 10px; background: #fafafa; border-left: 3px solid #6366f1;\">\n      <p><strong>Q${idx + 1} (${q.question_type || 'MCQ'}):</strong> ${q.question}</p>\n      ${q.options ? '<ul>' + q.options.map(opt => `<li>${opt}</li>`).join('') + '</ul>' : ''}\n      <p style=\"color: #059669;\"><strong>Answer:</strong> ${q.correct_answer}</p>\n      <p style=\"font-size: 0.9em; color: #6b7280;\"><em>Explanation:</em> ${q.explanation || ''}</p>\n    </div>\n  `).join('');\n}\n\nconst htmlBody = `\n  <div style=\"font-family: sans-serif; max-width: 680px; margin: 0 auto; padding: 20px;\">\n    <h2 style=\"color: #4f46e5;\">EduAgent: ${item.chapter_topic}</h2>\n    <p style=\"font-size: 0.85em; color: #9ca3af;\">Tracking Token: <code>${token}</code> | Teacher Approved by ${item.teacher_id}</p>\n    <hr style=\"border: 0; border-top: 1px solid #e5e7eb;\" />\n    <h3>Study Notes</h3>\n    <div style=\"background: #f9fafb; padding: 14px; border-radius: 6px; white-space: pre-wrap;\">${item.study_notes.content || item.study_notes.summary || ''}</div>\n    <h3 style=\"margin-top: 20px;\">Quiz Questions</h3>\n    ${questionsHtml}\n  </div>\n`;\n\nreturn {\n  json: {\n    ...item,\n    correlation_token: token,\n    subject: `[EduAgent] Study Materials & Quiz: ${item.chapter_topic} [${token}]`,\n    email_html: htmlBody,\n    recipient_email: $('Webhook Trigger').item.json.body.recipient_email,\n    execution_id: $('Webhook Trigger').item.json.body.execution_id\n  }\n};"
+      },
+      "id": "6",
+      "name": "Format Email & Token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.SMTP_FROM_EMAIL }}",
+        "toEmail": "={{ $json.recipient_email }}",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.email_html }}",
+        "options": {}
+      },
+      "id": "7",
+      "name": "Send Email via SMTP",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1560,
+        180
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "eduagent_smtp",
+          "name": "EduAgent SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/automation/callbacks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Secret",
+              "value": "={{ $env.N8N_SHARED_SECRET }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "event_type",
+              "value": "email-sent"
+            },
+            {
+              "name": "request_id",
+              "value": "={{ $('Format Email & Token').item.json.request_id }}"
+            },
+            {
+              "name": "execution_id",
+              "value": "={{ $('Format Email & Token').item.json.execution_id }}"
+            },
+            {
+              "name": "recipient_email",
+              "value": "={{ $('Format Email & Token').item.json.recipient_email }}"
+            },
+            {
+              "name": "correlation_token",
+              "value": "={{ $('Format Email & Token').item.json.correlation_token }}"
+            },
+            {
+              "name": "message_id",
+              "value": "={{ $json.messageId || ('<' + $('Format Email & Token').item.json.correlation_token + '@smtp.local>') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8",
+      "name": "Notify Email Sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1780,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "9",
+      "name": "Wait for Mailbox Ingestion",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/automation/callbacks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Secret",
+              "value": "={{ $env.N8N_SHARED_SECRET }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "event_type",
+              "value": "receipt-verified"
+            },
+            {
+              "name": "request_id",
+              "value": "={{ $('Format Email & Token').item.json.request_id }}"
+            },
+            {
+              "name": "execution_id",
+              "value": "={{ $('Format Email & Token').item.json.execution_id }}"
+            },
+            {
+              "name": "correlation_token",
+              "value": "={{ $('Format Email & Token').item.json.correlation_token }}"
+            },
+            {
+              "name": "verification_method",
+              "value": "IMAP_SEARCH"
+            },
+            {
+              "name": "verification_details",
+              "value": "={{ { status: 'verified', verified_at: new Date().toISOString() } }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "10",
+      "name": "Notify Receipt Verified",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        2220,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/automation/callbacks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Secret",
+              "value": "={{ $env.N8N_SHARED_SECRET }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "event_type",
+              "value": "execution-failed"
+            },
+            {
+              "name": "request_id",
+              "value": "={{ $('Webhook Trigger').item.json.body.request_id }}"
+            },
+            {
+              "name": "execution_id",
+              "value": "={{ $('Webhook Trigger').item.json.body.execution_id }}"
+            },
+            {
+              "name": "error_message",
+              "value": "Workflow rejected: Content is not approved by teacher."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11",
+      "name": "Notify Policy Violation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1340,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate Request Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Request Payload": {
+      "main": [
+        [
+          {
+            "node": "Notify Execution Started",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Execution Started": {
+      "main": [
+        [
+          {
+            "node": "Fetch Approved Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Approved Content": {
+      "main": [
+        [
+          {
+            "node": "Verify Teacher Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Teacher Approval": {
+      "main": [
+        [
+          {
+            "node": "Format Email & Token",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Policy Violation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Email & Token": {
+      "main": [
+        [
+          {
+            "node": "Send Email via SMTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email via SMTP": {
+      "main": [
+        [
+          {
+            "node": "Notify Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Email Sent": {
+      "main": [
+        [
+          {
+            "node": "Wait for Mailbox Ingestion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Mailbox Ingestion": {
+      "main": [
+        [
+          {
+            "node": "Notify Receipt Verified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

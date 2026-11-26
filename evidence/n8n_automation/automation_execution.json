@@ -1,0 +1,11 @@
+{
+  "execution_id": "a4252720-b05d-4680-b00b-82718ba72371",
+  "request_id": "d467a5f9-8c55-4bb5-9b7b-90049a6e0af6",
+  "approval_id": "3d8b8e63-916a-4eaa-87a0-a6983c200e4e",
+  "idempotency_key": "delivery-d467a5f9",
+  "status": "RECEIPT_VERIFIED",
+  "recipient_email": "biology-undergrads@eduagent.internal",
+  "triggered_at": "2026-11-26T16:31:19.334460",
+  "completed_at": "2026-11-26T16:31:19.354098",
+  "error_message": null
+}
