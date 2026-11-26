@@ -1,0 +1,9 @@
+# Development / test-only dependencies.
+# Regenerate pinned requirements-dev.txt with:
+#   uv pip compile requirements-dev.in -o requirements-dev.txt --python .venv/bin/python
+-r requirements.in
+
+pytest>=8.3
+pytest-asyncio>=0.24
+pytest-cov>=6.0
+ruff>=0.7

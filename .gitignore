@@ -1,0 +1,68 @@
+# --- Secrets & local configuration ------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+token.json
+client_secret*.json
+gmail_credentials*.json
+gmail_token*.json
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+.python-version.lock
+build/
+dist/
+*.egg-info/
+.eggs/
+.uv-cache/
+
+# --- Testing / coverage ------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# --- Runtime data (do NOT commit uploaded/private documents) -----------------
+data/*
+!data/.gitkeep
+!data/uploads/
+!data/uploads/.gitkeep
+!data/chroma/
+!data/chroma/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+logs/*
+!logs/.gitkeep
+
+# --- Temporary / generated evidence -----------------------------------------
+# Committed evidence is curated and reviewed. Ignore transient scratch files.
+evidence/**/*.tmp
+evidence/**/.DS_Store
+
+# --- OS / editor -------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Node / n8n --------------------------------------------------------------
+node_modules/
+.n8n/

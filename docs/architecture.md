@@ -1,0 +1,111 @@
+# EduAgent architecture
+
+> Status: **Phase 1 (foundation) is implemented.** Components marked *planned*
+> are added in Phases 2-10 and are shown here so the target architecture is
+> explicit. This diagram is updated as each phase lands.
+
+## Target system
+
+```mermaid
+flowchart TB
+    subgraph Client["Presentation"]
+        ST["Streamlit Dashboard<br/>(upload, notes, quiz, agents,<br/>A2A logs, approval, monitoring)"]
+    end
+
+    subgraph Automation["Automation"]
+        N8N["n8n Workflow<br/>webhook -> validate -> trigger<br/>-> track -> approval gate -> email -> record"]
+    end
+
+    subgraph Backend["FastAPI backend (port 8000)"]
+        API["REST API<br/>documents / generate / requests /<br/>approval / resume / n8n trigger"]
+        AUTH["Teacher API-key authorization"]
+        LG["LangGraph Orchestrator<br/>typed shared state + conditional edges<br/>+ bounded revision loop + checkpointer"]
+        CREW["CrewAI Crew<br/>Content Analyst -> Quiz Creator -> Accuracy Reviewer"]
+        RAG["RAG pipeline<br/>PyMuPDF -> chunking -> Gemini embeddings<br/>-> ChromaDB -> cited retrieval"]
+        DB[("SQLite + SQLAlchemy<br/>requests, agents, passages,<br/>questions, reviews, conflicts,<br/>approvals, emails")]
+        CKPT[("LangGraph checkpoints")]
+    end
+
+    subgraph Specialist["A2A specialist (separate process, port 9000)"]
+        A2AS["Question Verification Specialist<br/>official A2A SDK server<br/>agent card + tasks"]
+    end
+
+    subgraph External["External services"]
+        GEM["Gemini API<br/>gemini-2.5-flash + gemini-embedding-001"]
+        SMTP["Gmail SMTP<br/>approved material"]
+        IMAP["Gmail IMAP<br/>receipt verification"]
+        CHROMA[("ChromaDB<br/>persistent vector store")]
+    end
+
+    ST --> API
+    N8N --> API
+    API --> AUTH
+    API --> LG
+    LG --> CREW
+    LG --> RAG
+    CREW --> GEM
+    RAG --> GEM
+    RAG --> CHROMA
+    LG <-->|"A2A protocol"| A2AS
+    LG --> DB
+    LG --> CKPT
+    A2AS --> GEM
+    N8N --> SMTP
+    SMTP --> IMAP
+    LG --> SMTP
+```
+
+## LangGraph workflow
+
+```mermaid
+stateDiagram-v2
+    [*] --> DocumentIngestion
+    DocumentIngestion --> RAGRetrieval
+    RAGRetrieval --> ContentAnalyst
+    ContentAnalyst --> QuizCreator
+    QuizCreator --> AccuracyReviewer
+    AccuracyReviewer --> A2ASpecialistVerification
+    A2ASpecialistVerification --> ConflictEvidenceCheck
+    ConflictEvidenceCheck --> Revision: unsupported content
+    Revision --> QuizCreator: attempts < max
+    ConflictEvidenceCheck --> HumanEscalation: unresolved conflict
+    ConflictEvidenceCheck --> TeacherApproval: evidence sufficient
+    HumanEscalation --> TeacherApproval
+    TeacherApproval --> Revision: rejected
+    TeacherApproval --> N8NNotification: approved
+    N8NNotification --> EmailDelivery
+    EmailDelivery --> Completion
+    Completion --> [*]
+```
+
+`TeacherApproval` is implemented with LangGraph `interrupt()` and a persistent
+checkpointer, so approval survives process restarts and is resumed explicitly
+via `POST /api/requests/{request_id}/resume`.
+
+## Phase status
+
+| Component | Phase | Status |
+|---|---|---|
+| Python 3.11 env, config, logging, SQLite base, FastAPI health, auth | 1 | Implemented |
+| PDF ingestion, chunking, Gemini embeddings, Chroma retrieval, citations | 2 | Planned |
+| CrewAI agents and collaboration | 3 | Planned |
+| LangGraph state, conditional routing, revision loop, checkpointer | 4 | Planned |
+| A2A specialist server/client (separate process) | 5 | Planned |
+| Conflict scenarios, human approval interrupt/resume | 6 | Planned |
+| n8n workflow, real email + IMAP receipt verification | 7 | Planned |
+| Streamlit dashboard | 8 | Planned |
+| Integration tests + evidence collection | 9 | Planned |
+| Documentation, architecture diagram, GitHub submission | 10 | Planned |
+
+## Data flow guarantees (design commitments)
+
+1. **Grounded output only** - every note, question, answer, and explanation
+   carries a citation of the form
+   `[Source: file.pdf, Page N, Section: ...]` derived from stored chunk
+   metadata, never invented by the LLM.
+2. **No silent acceptance** - the Accuracy Reviewer cannot pass an unsupported
+   question; it either triggers a bounded revision or escalates.
+3. **No unapproved finalization** - the workflow cannot reach email delivery
+   without a persisted teacher approval.
+4. **No simulated integrations** - A2A is a real HTTP process; email receipt is
+   verified through IMAP, not inferred from an SMTP 250 response.

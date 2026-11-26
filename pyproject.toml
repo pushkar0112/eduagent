@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eduagent"
+version = "0.1.0"
+description = "Multi-agent study material and quiz generator with RAG, A2A verification, and human approval"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = { text = "MIT" }
+authors = [{ name = "EduAgent Team" }]
+classifiers = [
+  "Programming Language :: Python :: 3.11",
+  "Framework :: FastAPI",
+]
+
+[tool.setuptools]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: tests that exercise local multi-process integrations",
+  "live: tests that require real API credentials or external services",
+  "slow: long-running tests",
+]
+filterwarnings = [
+  "ignore::DeprecationWarning:fitz",
+  "ignore::FutureWarning:fitz",
+]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/main.py", "*/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
