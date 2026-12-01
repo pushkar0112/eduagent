@@ -33,6 +33,9 @@ def test_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ign
     monkeypatch.setenv("SMTP_USERNAME", "teacher@example.com")
     monkeypatch.setenv("SMTP_PASSWORD", "")
     monkeypatch.setenv("SMTP_FROM_EMAIL", "teacher@example.com")
+    monkeypatch.setenv("IMAP_USERNAME", "")
+    monkeypatch.setenv("IMAP_PASSWORD", "")
+    monkeypatch.setenv("N8N_WEBHOOK_URL", "")
 
     reset_settings_cache()
     reset_database_state()

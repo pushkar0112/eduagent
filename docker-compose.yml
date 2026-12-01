@@ -15,6 +15,9 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      - A2A_SPECIALIST_URL=http://a2a-specialist:9000
+      - N8N_WEBHOOK_URL=http://n8n:5678/webhook/eduagent-delivery
     ports:
       - "8000:8000"
     volumes:
@@ -42,6 +45,9 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      - A2A_SPECIALIST_URL=http://a2a-specialist:9000
+      - N8N_WEBHOOK_URL=http://n8n:5678/webhook/eduagent-delivery
     ports:
       - "9000:9000"
     volumes:
@@ -70,6 +76,9 @@ services:
       - WEBHOOK_URL=http://localhost:5678/
       - GENERIC_TIMEZONE=Asia/Kolkata
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-change-this-in-env}
+      - N8N_SHARED_SECRET=${N8N_SHARED_SECRET:-}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - SMTP_FROM_EMAIL=${SMTP_FROM_EMAIL:-}
       - N8N_DIAGNOSTICS_ENABLED=false
     volumes:
       - n8n_data:/home/node/.n8n

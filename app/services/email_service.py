@@ -33,25 +33,62 @@ def build_email_html(
     correlation_token: str,
 ) -> str:
     """Format human-approved study material, quiz questions, and citations into HTML."""
-    notes_content = notes_json.get("content", "") or notes_json.get("summary", "")
+    notes_content = (
+        notes_json.get("chapter_summary")
+        or notes_json.get("content")
+        or notes_json.get("summary")
+        or ""
+    )
     learning_objectives = notes_json.get("learning_objectives", [])
-    key_concepts = notes_json.get("key_concepts", [])
+    key_concepts = notes_json.get("key_points") or notes_json.get("key_concepts", [])
+    topic_explanations = notes_json.get("topic_explanations", [])
 
-    obj_html = "".join(f"<li>{obj}</li>" for obj in learning_objectives)
+    obj_items = []
+    for obj in learning_objectives:
+        if isinstance(obj, dict):
+            level = obj.get("taxonomy_level", "")
+            text = obj.get("objective", "")
+            obj_items.append(f"<li>{f'[{level}] ' if level else ''}{text}</li>")
+        else:
+            obj_items.append(f"<li>{obj}</li>")
+    obj_html = "".join(obj_items)
+
     concepts_html = "".join(f"<li>{c}</li>" for c in key_concepts)
+
+    topics_html = ""
+    for t in topic_explanations:
+        if isinstance(t, dict):
+            t_title = t.get("topic", "")
+            t_exp = t.get("explanation", "")
+            t_cits = ", ".join(t.get("citations", []))
+            topics_html += f"""
+            <div style="margin-bottom: 12px; padding: 12px; background: #f8fafc; border-radius: 6px;">
+                <h4 style="margin: 0 0 6px; color: #1e293b;">{t_title}</h4>
+                <p style="margin: 0 0 6px;">{t_exp}</p>
+                {f'<p style="margin: 0; font-size: 0.8em; color: #64748b;">Sources: {t_cits}</p>' if t_cits else ""}
+            </div>
+            """
 
     questions = quiz_json.get("questions", [])
     questions_html = ""
     for idx, q in enumerate(questions, start=1):
-        q_text = q.get("question", "")
+        q_text = q.get("question_text") or q.get("question", "")
         q_type = q.get("question_type", "MCQ")
-        options = q.get("options", [])
+        options = q.get("options") or []
         correct = q.get("correct_answer", "")
         explanation = q.get("explanation", "")
 
         options_html = ""
         if options:
-            options_html = "<ul>" + "".join(f"<li>{opt}</li>" for opt in options) + "</ul>"
+            opt_items = []
+            for opt in options:
+                if isinstance(opt, dict):
+                    opt_items.append(
+                        f"<li><strong>{opt.get('identifier', '')}.</strong> {opt.get('text', '')}</li>"
+                    )
+                else:
+                    opt_items.append(f"<li>{opt}</li>")
+            options_html = "<ul>" + "".join(opt_items) + "</ul>"
 
         questions_html += f"""
         <div style="margin-bottom: 16px; padding: 12px; background: #fdfdfd; border-left: 4px solid #4f46e5; border-radius: 4px;">
@@ -64,10 +101,18 @@ def build_email_html(
 
     citations_html = ""
     if citations:
-        citations_items = "".join(
-            f"<li>Page {c.get('page_number', '?')}: {c.get('snippet', '')[:140]}...</li>"
-            for c in citations
-        )
+        cit_items = []
+        for c in citations:
+            if isinstance(c, dict):
+                if c.get("citation"):
+                    cit_items.append(f"<li>{c['citation']}</li>")
+                else:
+                    cit_items.append(
+                        f"<li>Page {c.get('page_number', '?')}: {c.get('snippet', '')[:140]}</li>"
+                    )
+            else:
+                cit_items.append(f"<li>{c}</li>")
+        citations_items = "".join(cit_items)
         citations_html = f"""
         <h3 style="color: #1f2937; margin-top: 24px;">Source Citations</h3>
         <ul style="color: #4b5563; font-size: 0.85em;">
@@ -92,12 +137,13 @@ def build_email_html(
         </p>
 
         {f'<h3 style="color: #1f2937;">Learning Objectives</h3><ul>{obj_html}</ul>' if obj_html else ""}
-        {f'<h3 style="color: #1f2937;">Key Concepts</h3><ul>{concepts_html}</ul>' if concepts_html else ""}
+        {f'<h3 style="color: #1f2937;">Key Points</h3><ul>{concepts_html}</ul>' if concepts_html else ""}
 
         <h3 style="color: #1f2937;">Study Notes</h3>
         <div style="background: #f9fafb; padding: 16px; border-radius: 6px; white-space: pre-wrap; font-size: 0.95em;">
 {notes_content}
         </div>
+        {topics_html}
 
         <h3 style="color: #1f2937; margin-top: 24px;">Practice Quiz</h3>
         {questions_html}
@@ -216,17 +262,23 @@ class EmailService:
 
         timeout = timeout_seconds or self.settings.imap_search_timeout_seconds
         start_time = time.time()
+        last_error: str | None = None
 
         while time.time() - start_time < timeout:
             try:
-                mail = imaplib.IMAP4_SSL(self.settings.imap_host, self.settings.imap_port)
+                if self.settings.imap_use_ssl:
+                    mail: imaplib.IMAP4 = imaplib.IMAP4_SSL(
+                        self.settings.imap_host, self.settings.imap_port
+                    )
+                else:
+                    mail = imaplib.IMAP4(self.settings.imap_host, self.settings.imap_port)
                 mail.login(
                     self.settings.imap_username or "",
                     self.settings.imap_password.get_secret_value()
                     if self.settings.imap_password
                     else "",
                 )
-                mail.select(self.settings.imap_mailbox)
+                mail.select(self.settings.imap_mailbox, readonly=True)
 
                 # Search by subject or full body containing correlation_token
                 typ, data = mail.search(None, f'(SUBJECT "{correlation_token}")')
@@ -283,15 +335,22 @@ class EmailService:
                 mail.close()
                 mail.logout()
             except Exception as e:
-                logger.debug("IMAP polling check attempt failed: %s", e)
+                last_error = f"{type(e).__name__}: {e}"
+                logger.debug("IMAP polling check attempt failed: %s", last_error)
 
-            time.sleep(poll_interval)
+            remaining = timeout - (time.time() - start_time)
+            if remaining <= 0:
+                break
+            time.sleep(min(poll_interval, remaining))
 
+        error_msg = (
+            f"IMAP connection/search failed ({last_error})"
+            if last_error
+            else f"Timeout after {timeout}s waiting for email with token {correlation_token}"
+        )
         return {
             "verified": False,
             "verification_method": "IMAP_SEARCH",
             "received_at": None,
-            "details": {
-                "error": f"Timeout after {timeout}s waiting for email with token {correlation_token}"
-            },
+            "details": {"error": error_msg},
         }

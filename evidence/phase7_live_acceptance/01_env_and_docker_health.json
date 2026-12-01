@@ -1,0 +1,157 @@
+{
+  "timestamp": "2026-12-01T15:04:05.619944+00:00",
+  "env_checklist": {
+    "GOOGLE_API_KEY": true,
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "GEMINI_EMBEDDING_MODEL": "gemini-embedding-001",
+    "TEACHER_API_KEY": true,
+    "SMTP_HOST": "smtp.gmail.com",
+    "SMTP_PORT": 587,
+    "SMTP_USE_TLS": true,
+    "SMTP_USERNAME_ENV": false,
+    "SMTP_PASSWORD_ENV": false,
+    "SMTP_FROM_EMAIL_ENV": false,
+    "EMAIL_TEST_INBOX_ENV": false,
+    "IMAP_HOST": "imap.gmail.com",
+    "IMAP_PORT": 993,
+    "IMAP_USE_SSL": true,
+    "IMAP_USERNAME_SET": true,
+    "IMAP_PASSWORD_SET": true,
+    "N8N_WEBHOOK_URL": "http://localhost:5678/webhook/eduagent-delivery",
+    "N8N_SHARED_SECRET_SET": true
+  },
+  "docker_health": {
+    "api": {
+      "status": "ok",
+      "app": "EduAgent",
+      "version": "0.1.0",
+      "environment": "development",
+      "timestamp": "2026-12-01T15:03:24.981545Z",
+      "checks": {
+        "database": {
+          "status": "ok",
+          "detail": "SQLite connection established"
+        },
+        "storage": {
+          "status": "ok",
+          "detail": "Writable upload directory: data/uploads"
+        },
+        "gemini": {
+          "status": "ok",
+          "detail": "model=gemini-3.5-flash-lite"
+        },
+        "email": {
+          "status": "not_configured",
+          "detail": "Set SMTP_USERNAME / SMTP_PASSWORD / SMTP_FROM_EMAIL"
+        },
+        "a2a_specialist": {
+          "status": "ok",
+          "detail": "Configured at http://a2a-specialist:9000"
+        }
+      },
+      "config": {
+        "app_name": "EduAgent",
+        "app_env": "development",
+        "gemini_model": "gemini-3.5-flash-lite",
+        "gemini_embedding_model": "gemini-embedding-001",
+        "gemini_configured": true,
+        "chroma_collection": "eduagent_materials",
+        "database": "sqlite",
+        "a2a_specialist_url": "http://a2a-specialist:9000",
+        "smtp_configured": false,
+        "imap_configured": true,
+        "n8n_configured": true
+      }
+    },
+    "a2a_specialist": {
+      "status": "healthy",
+      "service": "Question Verification Specialist",
+      "a2a_version": "1.0"
+    },
+    "a2a_agent_card": {
+      "name": "Question Verification Specialist",
+      "description": "Independent external specialist agent providing rigorous academic question and answer verification against course textbook evidence, identifying contradictions and ungrounded claims.",
+      "supportedInterfaces": [
+        {
+          "url": "http://a2a-specialist:9000/rpc",
+          "protocolBinding": "JSONRPC",
+          "protocolVersion": "1.0"
+        }
+      ],
+      "provider": {
+        "url": "http://a2a-specialist:9000",
+        "organization": "EduAgent Specialist Network"
+      },
+      "version": "1.0.0",
+      "capabilities": {
+        "streaming": false,
+        "pushNotifications": false
+      },
+      "defaultInputModes": [
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "application/json"
+      ],
+      "skills": [
+        {
+          "id": "verify_academic_question",
+          "name": "Verify Academic Question",
+          "description": "Independently audits academic quiz questions against retrieved textbook passages and citations, detecting factual support, hallucinations, ambiguity, or contradictory evidence.",
+          "tags": [
+            "academic",
+            "quiz",
+            "verification",
+            "rag",
+            "fact-checking"
+          ],
+          "examples": [
+            "Verify question: What is the primary purpose of OSPF?",
+            "Audit question against retrieved textbook citations"
+          ],
+          "inputModes": [
+            "application/json",
+            "text/plain"
+          ],
+          "outputModes": [
+            "application/json",
+            "text/plain"
+          ]
+        }
+      ]
+    },
+    "n8n": {
+      "status": "ok"
+    },
+    "n8n_version": "2.49.9",
+    "n8n_credentials": [
+      {
+        "id": "4jzKAySv6lHE1Bt3",
+        "name": "n8n Assistant model",
+        "type": "openRouterApi"
+      },
+      {
+        "id": "FXmW3LBdjZBvjVN8",
+        "name": "SMTP account",
+        "type": "smtp"
+      },
+      {
+        "id": "aZ4AQPdHvZqDIWDL",
+        "name": "Header Auth account",
+        "type": "httpHeaderAuth"
+      }
+    ]
+  },
+  "smtp_tls_handshake_no_send": {
+    "reachable": true,
+    "ehlo_code": 250,
+    "starttls_code": 220,
+    "note": "TLS handshake verified only; NO email sent."
+  },
+  "imap_readonly_login": {
+    "login_status": "OK",
+    "mailbox": "INBOX",
+    "select_status": "OK",
+    "message_count": "2319"
+  }
+}

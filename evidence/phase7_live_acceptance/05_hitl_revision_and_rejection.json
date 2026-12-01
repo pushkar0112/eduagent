@@ -1,0 +1,64 @@
+{
+  "request_id": "a8d83322-0673-40d4-9b20-1fe8696d6248",
+  "initial_generation": {
+    "request_id": "a8d83322-0673-40d4-9b20-1fe8696d6248",
+    "document_id": "72e83a4e-2579-4555-8077-57651abb9b8f",
+    "chapter_topic": "Stacks and Queues",
+    "status": "waiting_for_approval",
+    "message": "Workflow executed to status: waiting_for_approval"
+  },
+  "revision_decision": {
+    "approval_id": "a8d83322-0673-40d4-9b20-1fe8696d6248",
+    "request_id": "a8d83322-0673-40d4-9b20-1fe8696d6248",
+    "decision": "REQUEST_REVISION",
+    "teacher_id": "Course Instructor",
+    "comments": "Audit revision check: make MCQ distractor options clearly distinct.",
+    "decision_timestamp": "2026-12-01T15:04:47.099641Z",
+    "workflow_status": "reviewing",
+    "approval_status": "revision_requested",
+    "revisions_performed": 1,
+    "message": "Teacher decision 'REQUEST_REVISION' recorded. Workflow transitioned to 'reviewing'."
+  },
+  "rejection_decision": {
+    "approval_id": "a8d83322-0673-40d4-9b20-1fe8696d6248",
+    "request_id": "a8d83322-0673-40d4-9b20-1fe8696d6248",
+    "decision": "REJECT",
+    "teacher_id": "Course Instructor",
+    "comments": "Audit rejection check: confirming rejected content cannot be delivered.",
+    "decision_timestamp": "2026-12-01T15:12:09.173332Z",
+    "workflow_status": "rejected",
+    "approval_status": "rejected",
+    "revisions_performed": 1,
+    "message": "Teacher decision 'REJECT' recorded. Workflow transitioned to 'rejected'."
+  },
+  "approval_history": [
+    {
+      "id": "e9c3bef0-87e6-4ab1-a9cb-caa4fbfc4598",
+      "request_id": "a8d83322-0673-40d4-9b20-1fe8696d6248",
+      "teacher_id": "Course Instructor",
+      "decision": "REQUEST_REVISION",
+      "comments": "Audit revision check: make MCQ distractor options clearly distinct.",
+      "decision_timestamp": "2026-12-01T15:04:47.099641",
+      "revision_number": 0,
+      "created_at": "2026-12-01T15:04:47.101409"
+    },
+    {
+      "id": "a0a3ec84-7023-49f7-9bbe-36eaa22941ca",
+      "request_id": "a8d83322-0673-40d4-9b20-1fe8696d6248",
+      "teacher_id": "Course Instructor",
+      "decision": "REJECT",
+      "comments": "Audit rejection check: confirming rejected content cannot be delivered.",
+      "decision_timestamp": "2026-12-01T15:12:09.173332",
+      "revision_number": 1,
+      "created_at": "2026-12-01T15:12:09.174020"
+    }
+  ],
+  "rejected_content_delivery_block_status": 403,
+  "rejected_content_delivery_block_body": {
+    "error": {
+      "type": "http_error",
+      "message": "Generation request 'a8d83322-0673-40d4-9b20-1fe8696d6248' is in status 'rejected', not completed.",
+      "request_id": "676bdbf2-190f-470f-9179-9dafd4c8d681"
+    }
+  }
+}

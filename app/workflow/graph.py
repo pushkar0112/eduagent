@@ -64,7 +64,7 @@ def build_study_generation_graph(
     builder.add_node("content_analysis", factory.content_analysis_node)
     builder.add_node("quiz_generation", factory.quiz_generation_node)
     builder.add_node("accuracy_review", factory.accuracy_review_node)
-    builder.add_node("specialist_verification", factory.specialist_verification_node)
+    builder.add_node("specialist_verification", factory.specialist_verification_sync_node)
     builder.add_node("human_approval", factory.human_approval_node)
     builder.add_node("revision", factory.revision_node)
     builder.add_node("completion", factory.completion_node)

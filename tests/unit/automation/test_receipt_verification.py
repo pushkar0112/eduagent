@@ -199,17 +199,50 @@ def test_verify_receipt_success_marks_database_verified(
         db.close()
 
 
-def test_verify_receipt_mismatched_recipient_is_rejected():
-    settings = get_settings()
-    email_service = EmailService(settings=settings)
+def test_verify_receipt_mismatched_recipient_is_rejected(
+    test_settings, monkeypatch: pytest.MonkeyPatch
+):
+    email_service = EmailService(settings=test_settings)
 
-    # When imap is unconfigured, verify_inbox_receipt returns verified=false with IMAP_NOT_CONFIGURED
+    # 1. When imap is unconfigured, verify_inbox_receipt returns verified=false with IMAP_NOT_CONFIGURED
     res = email_service.verify_inbox_receipt(
         correlation_token="TOKEN123",
         expected_recipient="expected@school.edu",
     )
     assert res["verified"] is False
     assert res["verification_method"] == "IMAP_NOT_CONFIGURED"
+
+    # 2. When IMAP is configured and finds token but recipient mismatches, reject with verified=False
+    monkeypatch.setenv("IMAP_USERNAME", "inbox@school.edu")
+    monkeypatch.setenv("IMAP_PASSWORD", "app-pass")
+    from app.config import reset_settings_cache
+
+    reset_settings_cache()
+    configured_service = EmailService(settings=get_settings())
+
+    raw_email = (
+        b"From: sender@school.edu\r\n"
+        b"To: someone-else@school.edu\r\n"
+        b"Subject: [EduAgent] Study Materials [TOKEN123]\r\n"
+        b"Message-ID: <real-123@mail.gmail.com>\r\n"
+        b"\r\nBody"
+    )
+    from unittest.mock import MagicMock
+
+    fake_imap = MagicMock()
+    fake_imap.login.return_value = ("OK", [b"Logged in"])
+    fake_imap.select.return_value = ("OK", [b"1"])
+    fake_imap.search.return_value = ("OK", [b"1"])
+    fake_imap.fetch.return_value = ("OK", [(b"1 (RFC822)", raw_email)])
+
+    monkeypatch.setattr("imaplib.IMAP4_SSL", lambda *args, **kwargs: fake_imap)
+    mismatch_res = configured_service.verify_inbox_receipt(
+        correlation_token="TOKEN123",
+        expected_recipient="expected@school.edu",
+        timeout_seconds=2,
+    )
+    assert mismatch_res["verified"] is False
+    assert "mismatch" in mismatch_res["details"]["error"].lower()
 
 
 def test_duplicate_verification_does_not_send_duplicate_emails(

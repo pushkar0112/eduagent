@@ -1,0 +1,374 @@
+{
+  "conflicting_generation": {
+    "request_id": "66497f3e-9249-49e8-ac2b-3eca707e9382",
+    "document_id": "229e7fe7-6a1c-4d51-8529-c277c90b9c9b",
+    "chapter_topic": "TCP and UDP Transport Protocol Properties",
+    "status": "escalated",
+    "message": "Workflow executed to status: escalated"
+  },
+  "workflow_state": {
+    "request_id": "66497f3e-9249-49e8-ac2b-3eca707e9382",
+    "document_id": "229e7fe7-6a1c-4d51-8529-c277c90b9c9b",
+    "document_name": "Conflicting_Statements_Networking.pdf",
+    "chapter_name": "TCP and UDP Transport Protocol Properties",
+    "workflow_status": "escalated",
+    "evidence_sufficient": true,
+    "revision_count": 0,
+    "maximum_revisions": 2,
+    "reviewer_verdict": "ESCALATE",
+    "study_notes": {
+      "chapter_title": "TCP and UDP Transport Protocol Properties",
+      "chapter_summary": "This chapter covers the properties of TCP and UDP transport protocols, including conflicting accounts presented in the source text regarding connection orientation, reliability, and handshakes for both protocols. The material notes that Statement Set A and Statement Set B directly contradict each other and requires conflict resolution/escalation.",
+      "learning_objectives": [
+        {
+          "objective": "Examine the properties of TCP and UDP transport protocols from conflicting source statements.",
+          "taxonomy_level": "Analyze"
+        },
+        {
+          "objective": "Identify contradictions between Statement Set A and Statement Set B regarding transport protocols.",
+          "taxonomy_level": "Understand"
+        }
+      ],
+      "topic_explanations": [
+        {
+          "topic": "Statement Set A Claims on TCP and UDP",
+          "explanation": "According to Statement Set A, TCP is a connectionless protocol that does not guarantee delivery, sending independent datagrams without a handshake where packets may be lost, duplicated, or reordered. Statement Set A claims that UDP is connection-oriented, reliable, performs a three-way handshake before sending data, and retransmits lost segments automatically.",
+          "citations": [
+            "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: 1.1 Statement Set A]"
+          ],
+          "definitions": [],
+          "examples": []
+        },
+        {
+          "topic": "Statement Set B Claims on TCP and UDP",
+          "explanation": "According to Statement Set B, TCP is connection-oriented and provides reliable, ordered delivery, establishing a connection with a three-way handshake and using sequence numbers, acknowledgements, and retransmission. Statement Set B claims that UDP is connectionless, does not guarantee delivery, ordering, or duplicate suppression, and simply sends datagrams with lower overhead than TCP.",
+          "citations": [
+            "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.1 Statement Set B]"
+          ],
+          "definitions": [],
+          "examples": []
+        },
+        {
+          "topic": "Contradiction and Conflict Resolution",
+          "explanation": "Statement Set A and Statement Set B directly contradict each other about both TCP and UDP. Reviewers must retrieve both passages, record both sources, consult the specialist, and escalate the unresolved conflict rather than choosing one statement arbitrarily.",
+          "citations": [
+            "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.2 Contradiction Note]"
+          ],
+          "definitions": [],
+          "examples": []
+        }
+      ],
+      "important_definitions": {},
+      "key_points": [
+        "Statement Set A and Statement Set B present deliberately contradictory claims regarding TCP and UDP transport protocols.",
+        "Statement Set A describes TCP as connectionless and unreliable, and UDP as connection-oriented and reliable.",
+        "Statement Set B describes TCP as connection-oriented and reliable, and UDP as connectionless and unreliable.",
+        "Unresolved conflicts between the statement sets require escalation rather than arbitrary choice."
+      ],
+      "citations": [
+        "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: 1.1 Statement Set A]",
+        "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.1 Statement Set B]",
+        "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.2 Contradiction Note]"
+      ],
+      "unsupported_topics": []
+    },
+    "quiz_generation": {
+      "quiz_title": "TCP and UDP Transport Protocol Properties Quiz",
+      "questions": [
+        {
+          "question_id": "Q-1",
+          "question_type": "MCQ",
+          "difficulty": "Medium",
+          "question_text": "According to Statement Set B in the source text, what are the core properties of TCP and UDP?",
+          "options": [
+            {
+              "identifier": "A",
+              "text": "TCP is connectionless with no handshake, while UDP is connection-oriented and reliable with a three-way handshake."
+            },
+            {
+              "identifier": "B",
+              "text": "TCP is connection-oriented, provides reliable and ordered delivery with a three-way handshake, while UDP is connectionless and does not guarantee delivery or ordering."
+            },
+            {
+              "identifier": "C",
+              "text": "Both TCP and UDP are connectionless protocols that use sequence numbers and acknowledgements."
+            },
+            {
+              "identifier": "D",
+              "text": "Both TCP and UDP perform a three-way handshake and guarantee reliable delivery."
+            }
+          ],
+          "correct_answer": "B",
+          "explanation": "According to Statement Set B, TCP is connection-oriented and provides reliable, ordered delivery, establishing a connection with a three-way handshake and using sequence numbers, acknowledgements, and retransmission. Statement Set B also claims that UDP is connectionless and does not guarantee delivery, ordering, or duplicate suppression.",
+          "citations": [
+            "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.1 Statement Set B]"
+          ]
+        }
+      ],
+      "total_questions": 1,
+      "difficulty_distribution": {
+        "Medium": 1
+      },
+      "unsupported_topics_detected": []
+    },
+    "accuracy_review": {
+      "overall_verdict": "APPROVED",
+      "notes_accuracy_score": 1.0,
+      "quiz_accuracy_score": 1.0,
+      "question_reviews": [
+        {
+          "question_id": "Q-1",
+          "verdict": "VALID",
+          "is_answer_correct": true,
+          "is_justified_by_evidence": true,
+          "has_valid_citations": true,
+          "feedback": "The question accurately tests the properties described in Statement Set B and is fully supported by the cited passage."
+        }
+      ],
+      "unsupported_claims": [],
+      "missing_citations": [],
+      "incorrect_answers": [],
+      "contradictions": [],
+      "revision_instructions": [],
+      "escalation_recommendations": []
+    },
+    "final_output": null,
+    "execution_history": [
+      {
+        "agent_name": "RAG Service",
+        "task_name": "rag_retrieval",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:24.029565Z",
+        "completed_at": "2026-12-01T15:04:24.029565Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Query: TCP and UDP Transport Protocol Properties",
+        "output_summary": "Retrieved 4 passages. Sufficient: True",
+        "output_json": {
+          "citations": [
+            "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.1 Statement Set B]",
+            "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: 1.1 Statement Set A]",
+            "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: Conflicting Statements: Transport Protocols]",
+            "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.2 Contradiction Note]"
+          ],
+          "count": 4
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Educational Content Analyst",
+        "task_name": "content_analysis",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:28.754996Z",
+        "completed_at": "2026-12-01T15:04:28.754996Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Topic: TCP and UDP Transport Protocol Properties",
+        "output_summary": "Generated notes with 3 topics",
+        "output_json": {
+          "chapter_title": "TCP and UDP Transport Protocol Properties",
+          "chapter_summary": "This chapter covers the properties of TCP and UDP transport protocols, including conflicting accounts presented in the source text regarding connection orientation, reliability, and handshakes for both protocols. The material notes that Statement Set A and Statement Set B directly contradict each other and requires conflict resolution/escalation.",
+          "learning_objectives": [
+            {
+              "objective": "Examine the properties of TCP and UDP transport protocols from conflicting source statements.",
+              "taxonomy_level": "Analyze"
+            },
+            {
+              "objective": "Identify contradictions between Statement Set A and Statement Set B regarding transport protocols.",
+              "taxonomy_level": "Understand"
+            }
+          ],
+          "topic_explanations": [
+            {
+              "topic": "Statement Set A Claims on TCP and UDP",
+              "explanation": "According to Statement Set A, TCP is a connectionless protocol that does not guarantee delivery, sending independent datagrams without a handshake where packets may be lost, duplicated, or reordered. Statement Set A claims that UDP is connection-oriented, reliable, performs a three-way handshake before sending data, and retransmits lost segments automatically.",
+              "citations": [
+                "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: 1.1 Statement Set A]"
+              ],
+              "definitions": [],
+              "examples": []
+            },
+            {
+              "topic": "Statement Set B Claims on TCP and UDP",
+              "explanation": "According to Statement Set B, TCP is connection-oriented and provides reliable, ordered delivery, establishing a connection with a three-way handshake and using sequence numbers, acknowledgements, and retransmission. Statement Set B claims that UDP is connectionless, does not guarantee delivery, ordering, or duplicate suppression, and simply sends datagrams with lower overhead than TCP.",
+              "citations": [
+                "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.1 Statement Set B]"
+              ],
+              "definitions": [],
+              "examples": []
+            },
+            {
+              "topic": "Contradiction and Conflict Resolution",
+              "explanation": "Statement Set A and Statement Set B directly contradict each other about both TCP and UDP. Reviewers must retrieve both passages, record both sources, consult the specialist, and escalate the unresolved conflict rather than choosing one statement arbitrarily.",
+              "citations": [
+                "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.2 Contradiction Note]"
+              ],
+              "definitions": [],
+              "examples": []
+            }
+          ],
+          "important_definitions": {},
+          "key_points": [
+            "Statement Set A and Statement Set B present deliberately contradictory claims regarding TCP and UDP transport protocols.",
+            "Statement Set A describes TCP as connectionless and unreliable, and UDP as connection-oriented and reliable.",
+            "Statement Set B describes TCP as connection-oriented and reliable, and UDP as connectionless and unreliable.",
+            "Unresolved conflicts between the statement sets require escalation rather than arbitrary choice."
+          ],
+          "citations": [
+            "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: 1.1 Statement Set A]",
+            "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.1 Statement Set B]",
+            "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.2 Contradiction Note]"
+          ],
+          "unsupported_topics": []
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Educational Assessment Designer",
+        "task_name": "quiz_generation",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:32.289806Z",
+        "completed_at": "2026-12-01T15:04:32.289806Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Generate 1 MCQs, 0 descriptive",
+        "output_summary": "Produced 1 questions",
+        "output_json": {
+          "quiz_title": "TCP and UDP Transport Protocol Properties Quiz",
+          "questions": [
+            {
+              "question_id": "Q-1",
+              "question_type": "MCQ",
+              "difficulty": "Medium",
+              "question_text": "According to Statement Set B in the source text, what are the core properties of TCP and UDP?",
+              "options": [
+                {
+                  "identifier": "A",
+                  "text": "TCP is connectionless with no handshake, while UDP is connection-oriented and reliable with a three-way handshake."
+                },
+                {
+                  "identifier": "B",
+                  "text": "TCP is connection-oriented, provides reliable and ordered delivery with a three-way handshake, while UDP is connectionless and does not guarantee delivery or ordering."
+                },
+                {
+                  "identifier": "C",
+                  "text": "Both TCP and UDP are connectionless protocols that use sequence numbers and acknowledgements."
+                },
+                {
+                  "identifier": "D",
+                  "text": "Both TCP and UDP perform a three-way handshake and guarantee reliable delivery."
+                }
+              ],
+              "correct_answer": "B",
+              "explanation": "According to Statement Set B, TCP is connection-oriented and provides reliable, ordered delivery, establishing a connection with a three-way handshake and using sequence numbers, acknowledgements, and retransmission. Statement Set B also claims that UDP is connectionless and does not guarantee delivery, ordering, or duplicate suppression.",
+              "citations": [
+                "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.1 Statement Set B]"
+              ]
+            }
+          ],
+          "total_questions": 1,
+          "difficulty_distribution": {
+            "Medium": 1
+          },
+          "unsupported_topics_detected": []
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Academic Accuracy and Evidence Reviewer",
+        "task_name": "accuracy_review",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:33.873360Z",
+        "completed_at": "2026-12-01T15:04:33.873360Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Audit study notes and quiz questions",
+        "output_summary": "Verdict: APPROVED",
+        "output_json": {
+          "overall_verdict": "APPROVED",
+          "notes_accuracy_score": 1.0,
+          "quiz_accuracy_score": 1.0,
+          "question_reviews": [
+            {
+              "question_id": "Q-1",
+              "verdict": "VALID",
+              "is_answer_correct": true,
+              "is_justified_by_evidence": true,
+              "has_valid_citations": true,
+              "feedback": "The question accurately tests the properties described in Statement Set B and is fully supported by the cited passage."
+            }
+          ],
+          "unsupported_claims": [],
+          "missing_citations": [],
+          "incorrect_answers": [],
+          "contradictions": [],
+          "revision_instructions": [],
+          "escalation_recommendations": []
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Question Verification Specialist (A2A)",
+        "task_name": "specialist_verification",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:33.901398Z",
+        "completed_at": "2026-12-01T15:04:33.901398Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Verify question 'According to Statement Set B in the source text, what are th...' against 4 passages",
+        "output_summary": "Verdict: CONFLICTING_EVIDENCE - Escalation required: True",
+        "output_json": {
+          "request_id": "66497f3e-9249-49e8-ac2b-3eca707e9382",
+          "specialist_name": "Question Verification Specialist",
+          "overall_verdict": "CONFLICTING_EVIDENCE",
+          "results": [
+            {
+              "question_id": "Q1",
+              "verdict": "CONFLICTING_EVIDENCE",
+              "confidence_score": 0.95,
+              "is_supported": false,
+              "conflict_detected": true,
+              "findings": [
+                "Direct contradiction detected: One passage asserts TCP is connectionless, while another asserts TCP is connection-oriented.",
+                "Direct contradiction detected: One passage asserts UDP is connection-oriented/reliable, while another asserts UDP is connectionless/unreliable.",
+                "Explicit contradiction warning present in source passages.",
+                "Source passages contain mutually conflicting statements regarding the subject matter."
+              ],
+              "supporting_citations": [],
+              "conflicting_citations": [
+                "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.1 Statement Set B]",
+                "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: 1.1 Statement Set A]",
+                "[Source: Conflicting_Statements_Networking.pdf, Page 1, Section: Conflicting Statements: Transport Protocols]",
+                "[Source: Conflicting_Statements_Networking.pdf, Page 2, Section: 2.2 Contradiction Note]"
+              ],
+              "recommended_action": "escalate"
+            }
+          ],
+          "summary": "Conflicting evidence detected across retrieved textbook passages. Escalating for teacher adjudication.",
+          "evidence_analyzed_count": 4,
+          "requires_escalation": true
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Escalation Controller",
+        "task_name": "escalate",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:33.902572Z",
+        "completed_at": "2026-12-01T15:04:33.902572Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Escalated: Accuracy Reviewer flagged critical contradictions or ungrounded claims.",
+        "output_summary": "Workflow routed to escalation terminal state",
+        "output_json": null,
+        "error_details": null
+      }
+    ],
+    "errors": [
+      "Specialist flagged: Conflicting evidence detected across retrieved textbook passages. Escalating for teacher adjudication.",
+      "Escalated: Accuracy Reviewer flagged critical contradictions or ungrounded claims."
+    ]
+  },
+  "approved_content_block_status": 403,
+  "approved_content_block_body": {
+    "error": {
+      "type": "http_error",
+      "message": "Generation request '66497f3e-9249-49e8-ac2b-3eca707e9382' is in status 'escalated', not completed.",
+      "request_id": "9a8e3344-2f48-4cd6-a552-9c13a050f475"
+    }
+  }
+}

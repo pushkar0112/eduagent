@@ -1,0 +1,99 @@
+{
+  "n8n_webhook_invalid_secret": {
+    "status": 403,
+    "body": "Authorization data is wrong!"
+  },
+  "n8n_webhook_missing_secret": {
+    "status": 403,
+    "body": "Authorization data is wrong!"
+  },
+  "n8n_webhook_valid_secret_missing_recipient": {
+    "status": 200,
+    "body": "{\"message\":\"Workflow was started\"}"
+  },
+  "api_invalid_n8n_secret": {
+    "status": 401,
+    "body": {
+      "error": {
+        "type": "http_error",
+        "message": "Invalid n8n shared secret.",
+        "request_id": "7b50a6b0-9c65-4366-96a4-91fa0c5f9da5"
+      }
+    }
+  },
+  "api_missing_recipient_email": {
+    "status": 422,
+    "body": {
+      "error": {
+        "type": "validation_error",
+        "message": "Request validation failed.",
+        "details": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "recipient_email"
+            ],
+            "msg": "value is not a valid email address: An email address must have an @-sign.",
+            "input": "",
+            "ctx": {
+              "reason": "An email address must have an @-sign."
+            }
+          }
+        ],
+        "request_id": "a8f2faf4-18ac-458a-aa92-587bab5cabc0"
+      }
+    }
+  },
+  "api_unsafe_placeholder_recipient": {
+    "status": 422,
+    "body": {
+      "error": {
+        "type": "http_error",
+        "message": "Missing or unsafe recipient email configuration; automated delivery blocked.",
+        "request_id": "ccca8eef-fae1-4441-80bf-560a4ac44bcf"
+      }
+    }
+  },
+  "api_missing_correlation_token": {
+    "status": 422,
+    "body": {
+      "error": {
+        "type": "validation_error",
+        "message": "Request validation failed.",
+        "details": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "correlation_token"
+            ],
+            "msg": "Field required",
+            "input": {
+              "execution_id": "nonexistent"
+            }
+          }
+        ],
+        "request_id": "05548efc-a065-4db7-a143-5d20ab2fae81"
+      }
+    }
+  },
+  "api_unknown_execution_verify": {
+    "status": 404,
+    "body": {
+      "error": {
+        "type": "http_error",
+        "message": "Automation execution 'nonexistent' not found.",
+        "request_id": "cd9bd37f-637a-4afb-a8f4-f8ca8ff701f9"
+      }
+    }
+  },
+  "live_imap_missing_email_search": {
+    "verified": false,
+    "verification_method": "IMAP_SEARCH",
+    "received_at": null,
+    "details": {
+      "error": "Timeout after 2s waiting for email with token EDU-AUDIT-MISSING-b62dca82"
+    }
+  }
+}

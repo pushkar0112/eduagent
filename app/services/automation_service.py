@@ -76,14 +76,36 @@ class AutomationService:
                 f"Content cannot be retrieved for delivery: Teacher decision is '{latest_approval.decision}', not 'APPROVE'."
             )
 
-        # Extract citations from review_json or notes_json
-        citations = []
+        # Extract citations from review_json, notes_json, or quiz_json and normalize to list[dict]
+        raw_citations: list[Any] = []
         if req.review_json and isinstance(req.review_json, dict):
-            citations = (
+            raw_citations = (
                 req.review_json.get("citations") or req.review_json.get("verified_citations") or []
             )
-        if not citations and req.notes_json and isinstance(req.notes_json, dict):
-            citations = req.notes_json.get("citations", [])
+        if not raw_citations and req.notes_json and isinstance(req.notes_json, dict):
+            raw_citations = list(req.notes_json.get("citations", []))
+            if not raw_citations:
+                for topic in req.notes_json.get("topic_explanations", []):
+                    if isinstance(topic, dict):
+                        raw_citations.extend(topic.get("citations", []))
+        if not raw_citations and req.quiz_json and isinstance(req.quiz_json, dict):
+            for q in req.quiz_json.get("questions", []):
+                if isinstance(q, dict):
+                    raw_citations.extend(q.get("citations", []))
+
+        citations: list[dict[str, Any]] = []
+        seen_citations: set[str] = set()
+        for item in raw_citations:
+            if isinstance(item, dict):
+                key = str(item.get("citation") or item)
+                if key not in seen_citations:
+                    seen_citations.add(key)
+                    citations.append(item)
+            elif isinstance(item, str) and item.strip():
+                text_val = item.strip()
+                if text_val not in seen_citations:
+                    seen_citations.add(text_val)
+                    citations.append({"citation": text_val})
 
         return ApprovedContentResponse(
             request_id=req.id,
@@ -116,10 +138,17 @@ class AutomationService:
         Enforces idempotency, verifies approval, creates an AutomationExecution,
         and posts to the n8n webhook (or prepares background delivery).
         """
+        # Validate recipient email explicitly (never allow missing or unsafe fallback address)
+        clean_recipient = (recipient_email or "").strip()
+        if not clean_recipient or clean_recipient.lower() == "student@example.com":
+            raise ValueError(
+                "Missing or unsafe recipient email configuration; automated delivery blocked."
+            )
+
         # Validate approved content existence first
         approved_content = self.get_approved_content(request_id)
 
-        key = idempotency_key or f"{request_id}:{recipient_email}"
+        key = idempotency_key or f"{request_id}:{clean_recipient}"
 
         # Check existing execution with this idempotency key
         stmt = select(AutomationExecution).where(AutomationExecution.idempotency_key == key)
@@ -182,17 +211,17 @@ class AutomationService:
                             "Successfully posted to n8n webhook: %s", self.settings.n8n_webhook_url
                         )
                     else:
-                        logger.warning(
-                            "n8n webhook returned status %s: %s", resp.status_code, resp.text
-                        )
-                        execution.status = AutomationStatus.TRIGGERED.value
+                        msg = f"n8n webhook returned HTTP {resp.status_code}: {resp.text[:300]}"
+                        logger.warning(msg)
+                        execution.status = AutomationStatus.FAILED.value
+                        execution.error_message = msg
+                        execution.completed_at = datetime.now(UTC)
             except Exception as e:
-                logger.warning(
-                    "Could not reach n8n webhook (%s). Execution remains pending: %s",
-                    self.settings.n8n_webhook_url,
-                    e,
-                )
-                execution.status = AutomationStatus.TRIGGERED.value
+                msg = f"Could not reach n8n webhook ({self.settings.n8n_webhook_url}): {e}"
+                logger.warning(msg)
+                execution.status = AutomationStatus.FAILED.value
+                execution.error_message = msg
+                execution.completed_at = datetime.now(UTC)
         else:
             # Direct internal delivery trigger
             execution.status = AutomationStatus.TRIGGERED.value
@@ -203,10 +232,14 @@ class AutomationService:
             execution_id=execution.id,
             request_id=execution.request_id,
             status=AutomationStatus(execution.status),
-            recipient_email=recipient_email,
+            recipient_email=clean_recipient,
             idempotency_key=key,
             triggered_at=now,
-            message="Automation delivery triggered successfully.",
+            message=(
+                "Automation delivery triggered successfully."
+                if execution.status != AutomationStatus.FAILED.value
+                else f"Automation webhook failed: {execution.error_message}"
+            ),
         )
 
     def handle_callback(self, payload: AutomationCallbackRequest) -> AutomationStatus:
@@ -228,9 +261,9 @@ class AutomationService:
                 execution.n8n_execution_id = payload.n8n_execution_id
 
             # Create or update EmailDelivery record
-            recipient = (
-                payload.recipient_email or execution.recipient_email or "unknown@example.com"
-            )
+            recipient = payload.recipient_email or execution.recipient_email
+            if not recipient or recipient.lower() == "student@example.com":
+                raise ValueError("Missing or unsafe recipient email in callback payload.")
             corr_token = payload.correlation_token or generate_correlation_token(
                 execution.request_id
             )
@@ -240,7 +273,7 @@ class AutomationService:
                 recipient_email=recipient,
                 subject=f"EduAgent Study Materials: {execution.request_id}",
                 correlation_token=corr_token,
-                message_id=payload.message_id or f"<{corr_token}@eduagent.internal>",
+                message_id=payload.message_id,
                 delivery_status=DeliveryStatus.SENT.value,
                 sent_at=now,
             )
@@ -345,7 +378,11 @@ class AutomationService:
             raise ValueError(f"Execution '{execution_id}' not found.")
 
         approved_content = self.get_approved_content(execution.request_id)
-        recipient = execution.recipient_email or "student@example.com"
+        recipient = (execution.recipient_email or "").strip()
+        if not recipient or recipient.lower() == "student@example.com":
+            raise ValueError(
+                "Missing or unsafe recipient email configuration; direct delivery blocked."
+            )
         corr_token = generate_correlation_token(execution.request_id)
 
         # 1. Update status to RUNNING

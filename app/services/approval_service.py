@@ -197,27 +197,36 @@ class ApprovalService:
         # Update GenerationRequest status in database
         post_snapshot = self.graph.get_state(config)
         post_vals = post_snapshot.values if post_snapshot and post_snapshot.values else {}
-        new_status = post_vals.get("workflow_status", "completed")
+        is_waiting = bool(post_snapshot and "human_approval" in (post_snapshot.next or ()))
+        new_status = (
+            "waiting_for_approval" if is_waiting else post_vals.get("workflow_status", "completed")
+        )
 
         req.status = new_status
         if new_status in ("completed", "rejected", "escalated"):
             req.completed_at = now
         self.session.commit()
 
-        # If approved and n8n webhook is configured, optionally trigger delivery
+        # If approved and n8n webhook is configured, trigger delivery only with configured recipient
         if decision_req.decision.value == "APPROVE" and self.settings.n8n_webhook_url:
-            try:
-                from app.services.automation_service import AutomationService
-
-                auto_service = AutomationService(self.session, settings=self.settings)
-                recipient = self.settings.email_test_inbox or "student@example.com"
-                auto_service.trigger_delivery(
-                    request_id=approval_id,
-                    recipient_email=str(recipient),
+            recipient = self.settings.email_test_inbox
+            if not recipient or not str(recipient).strip():
+                logger.warning(
+                    "Automated delivery blocked after approval for %s: EMAIL_TEST_INBOX is not configured.",
+                    approval_id,
                 )
-            except Exception as e:
-                # Do not block approval resumption if webhook notification fails
-                logger.warning("Auto-trigger of delivery after approval failed: %s", e)
+            else:
+                try:
+                    from app.services.automation_service import AutomationService
+
+                    auto_service = AutomationService(self.session, settings=self.settings)
+                    auto_service.trigger_delivery(
+                        request_id=approval_id,
+                        recipient_email=str(recipient).strip(),
+                    )
+                except Exception as e:
+                    # Do not block approval resumption if webhook notification fails
+                    logger.warning("Auto-trigger of delivery after approval failed: %s", e)
 
         msg = f"Teacher decision '{decision_req.decision.value}' recorded. Workflow transitioned to '{new_status}'."
 

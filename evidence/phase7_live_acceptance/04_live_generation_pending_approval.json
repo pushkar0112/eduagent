@@ -1,0 +1,1519 @@
+{
+  "request_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+  "pending_approval_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+  "generation_run": {
+    "request_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+    "document_id": "d9ee08d5-5597-4536-b858-45de069ae9e0",
+    "chapter_topic": "Transport Layer Protocols: TCP and UDP",
+    "status": "waiting_for_approval",
+    "message": "Workflow executed to status: waiting_for_approval"
+  },
+  "generation_result": {
+    "request_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+    "document_id": "d9ee08d5-5597-4536-b858-45de069ae9e0",
+    "chapter_topic": "Transport Layer Protocols: TCP and UDP",
+    "status": "waiting_for_approval",
+    "study_notes": {
+      "chapter_title": "Transport Layer Protocols: TCP and UDP",
+      "chapter_summary": "This chapter covers the transport layer of computer networks, specifically focusing on end-to-end communication between processes using port numbers to identify endpoints. It details the Transmission Control Protocol (TCP) as a connection-oriented, reliable protocol utilizing a three-way handshake (SYN, SYN-ACK, ACK), sequence numbers, acknowledgements, and retransmission for ordered delivery. It also covers the User Datagram Protocol (UDP) as a connectionless protocol that offers lower overhead without guaranteed delivery, ordering, or duplicate suppression, making it suitable for DNS queries, streaming, and online games.",
+      "learning_objectives": [
+        {
+          "objective": "Understand the role of the transport layer in providing end-to-end communication and identifying application endpoints using port numbers.",
+          "taxonomy_level": "Understand"
+        },
+        {
+          "objective": "Analyze the mechanisms of the Transmission Control Protocol (TCP), including the three-way handshake, sequence numbers, and reliable ordered delivery.",
+          "taxonomy_level": "Analyze"
+        },
+        {
+          "objective": "Compare the characteristics of TCP and the User Datagram Protocol (UDP) in terms of connection state, reliability, overhead, and use cases.",
+          "taxonomy_level": "Understand"
+        }
+      ],
+      "topic_explanations": [
+        {
+          "topic": "Transport Layer Overview and Port Numbers",
+          "explanation": "The transport layer provides end-to-end communication between processes. Port numbers identify the sending and receiving application endpoints.",
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "definitions": [
+            "Transport Layer: Provides end-to-end communication between processes where port numbers identify sending and receiving application endpoints."
+          ],
+          "examples": [
+            "Port numbers used to identify application endpoints."
+          ]
+        },
+        {
+          "topic": "Transmission Control Protocol (TCP)",
+          "explanation": "The Transmission Control Protocol (TCP) is connection-oriented and reliable. It establishes a connection with a three-way handshake: the client sends SYN, the server replies SYN-ACK, and the client sends ACK. TCP uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery.",
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "definitions": [
+            "TCP (Transmission Control Protocol): A connection-oriented and reliable protocol that uses a three-way handshake, sequence numbers, acknowledgements, and retransmission for reliable, ordered delivery."
+          ],
+          "examples": [
+            "Three-way handshake: client sends SYN, server replies SYN-ACK, client sends ACK."
+          ]
+        },
+        {
+          "topic": "User Datagram Protocol (UDP)",
+          "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression. UDP has lower overhead and is used by applications such as DNS queries, streaming, and online games where timeliness may matter more than perfect reliability.",
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "definitions": [
+            "UDP (User Datagram Protocol): A connectionless protocol with lower overhead that does not guarantee delivery, ordering, or duplicate suppression."
+          ],
+          "examples": [
+            "Applications using UDP include DNS queries, streaming, and online games."
+          ]
+        }
+      ],
+      "important_definitions": {},
+      "key_points": [
+        "The transport layer provides end-to-end communication between processes using port numbers to identify sending and receiving application endpoints.",
+        "TCP is connection-oriented and reliable, establishing connections via a three-way handshake (SYN, SYN-ACK, ACK) and ensuring ordered delivery through sequence numbers, acknowledgements, and retransmission.",
+        "UDP is connectionless and lightweight, offering lower overhead without guaranteeing delivery, ordering, or duplicate suppression, making it ideal for time-sensitive applications like DNS queries, streaming, and online gaming."
+      ],
+      "citations": [
+        "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+      ],
+      "unsupported_topics": [
+        "Detailed congestion control algorithms in TCP",
+        "UDP socket programming implementation details",
+        "Detailed packet header formats for TCP and UDP"
+      ]
+    },
+    "quiz": {
+      "quiz_title": "Transport Layer Protocols: TCP and UDP Assessment",
+      "questions": [
+        {
+          "question_id": "Q-1",
+          "question_type": "MCQ",
+          "difficulty": "Medium",
+          "question_text": "Which of the following correctly describes the steps of the three-way handshake used by TCP to establish a connection?",
+          "options": [
+            {
+              "identifier": "A",
+              "text": "Client sends ACK, server replies SYN, client sends SYN-ACK."
+            },
+            {
+              "identifier": "B",
+              "text": "Client sends SYN, server replies SYN-ACK, client sends ACK."
+            },
+            {
+              "identifier": "C",
+              "text": "Server sends SYN, client replies ACK, server sends SYN-ACK."
+            },
+            {
+              "identifier": "D",
+              "text": "Client sends SYN-ACK, server replies SYN, client sends ACK."
+            }
+          ],
+          "correct_answer": "B",
+          "explanation": "TCP establishes a connection with a three-way handshake where the client sends SYN, the server replies SYN-ACK, and the client sends ACK.",
+          "citations": [
+            "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+          ]
+        },
+        {
+          "question_id": "Q-2",
+          "question_type": "MCQ",
+          "difficulty": "Medium",
+          "question_text": "What are the primary characteristics of the User Datagram Protocol (UDP)?",
+          "options": [
+            {
+              "identifier": "A",
+              "text": "Connection-oriented, reliable, and guarantees ordered delivery."
+            },
+            {
+              "identifier": "B",
+              "text": "Connection-oriented, lower overhead, and guarantees delivery."
+            },
+            {
+              "identifier": "C",
+              "text": "Connectionless, lower overhead, and does not guarantee delivery, ordering, or duplicate suppression."
+            },
+            {
+              "identifier": "D",
+              "text": "Connectionless, reliable, and provides duplicate suppression."
+            }
+          ],
+          "correct_answer": "C",
+          "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression, and it features lower overhead suitable for applications like streaming and DNS queries.",
+          "citations": [
+            "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+          ]
+        },
+        {
+          "question_id": "Q-3",
+          "question_type": "Descriptive",
+          "difficulty": "Medium",
+          "question_text": "Explain how the transport layer identifies communication endpoints between processes and compare the core reliability mechanisms of TCP versus UDP based on the text.",
+          "options": null,
+          "correct_answer": "The transport layer provides end-to-end communication between processes, using port numbers to identify the sending and receiving application endpoints. TCP (Transmission Control Protocol) is connection-oriented and reliable; it establishes a connection via a three-way handshake (SYN, SYN-ACK, ACK) and uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery. In contrast, UDP (User Datagram Protocol) is connectionless and has lower overhead, but it does not guarantee delivery, ordering, or duplicate suppression, making it suitable for applications like DNS queries, streaming, and online games where timeliness matters more than perfect reliability.",
+          "explanation": "This model answer accurately synthesizes the transport layer's use of port numbers, TCP's connection establishment and reliability mechanisms (sequence numbers, acknowledgments, retransmission), and UDP's connectionless nature with lower overhead and lack of guaranteed delivery.",
+          "citations": [
+            "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+          ]
+        }
+      ],
+      "total_questions": 3,
+      "difficulty_distribution": {
+        "Medium": 3
+      },
+      "unsupported_topics_detected": []
+    },
+    "review": {
+      "overall_verdict": "APPROVED",
+      "notes_accuracy_score": 1.0,
+      "quiz_accuracy_score": 1.0,
+      "question_reviews": [
+        {
+          "question_id": "Q-1",
+          "verdict": "VALID",
+          "is_answer_correct": true,
+          "is_justified_by_evidence": true,
+          "has_valid_citations": true,
+          "feedback": "The question accurately tests the TCP three-way handshake sequence and is fully substantiated by the source text."
+        },
+        {
+          "question_id": "Q-2",
+          "verdict": "VALID",
+          "is_answer_correct": true,
+          "is_justified_by_evidence": true,
+          "has_valid_citations": true,
+          "feedback": "The question precisely captures the core characteristics of UDP as stated in the source text."
+        },
+        {
+          "question_id": "Q-3",
+          "verdict": "VALID",
+          "is_answer_correct": true,
+          "is_justified_by_evidence": true,
+          "has_valid_citations": true,
+          "feedback": "The descriptive model answer correctly synthesizes port numbers, TCP connection mechanisms, and UDP characteristics directly backed by the source."
+        }
+      ],
+      "unsupported_claims": [],
+      "missing_citations": [],
+      "incorrect_answers": [],
+      "contradictions": [],
+      "revision_instructions": [],
+      "escalation_recommendations": []
+    },
+    "execution_history": [
+      {
+        "agent_name": "RAG Service",
+        "task_name": "rag_retrieval",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:08.679683",
+        "completed_at": "2026-12-01T15:04:08.679683",
+        "duration_seconds": 0.0,
+        "input_summary": "Query: Transport Layer Protocols: TCP and UDP",
+        "output_summary": "Retrieved 6 passages. Sufficient: True",
+        "output_json": {
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 6, Section: 4.2 Chapter Summary]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.3 The TCP/IP Model]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.3 Hypertext Transfer Protocol (HTTP)]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.1 Application Layer Protocols]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]"
+          ],
+          "count": 6
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Educational Content Analyst",
+        "task_name": "content_analysis",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:14.265887",
+        "completed_at": "2026-12-01T15:04:14.265887",
+        "duration_seconds": 0.0,
+        "input_summary": "Topic: Transport Layer Protocols: TCP and UDP",
+        "output_summary": "Generated notes with 3 topics",
+        "output_json": {
+          "chapter_title": "Transport Layer Protocols: TCP and UDP",
+          "chapter_summary": "This chapter covers the transport layer of computer networks, specifically focusing on end-to-end communication between processes using port numbers to identify endpoints. It details the Transmission Control Protocol (TCP) as a connection-oriented, reliable protocol utilizing a three-way handshake (SYN, SYN-ACK, ACK), sequence numbers, acknowledgements, and retransmission for ordered delivery. It also covers the User Datagram Protocol (UDP) as a connectionless protocol that offers lower overhead without guaranteed delivery, ordering, or duplicate suppression, making it suitable for DNS queries, streaming, and online games.",
+          "learning_objectives": [
+            {
+              "objective": "Understand the role of the transport layer in providing end-to-end communication and identifying application endpoints using port numbers.",
+              "taxonomy_level": "Understand"
+            },
+            {
+              "objective": "Analyze the mechanisms of the Transmission Control Protocol (TCP), including the three-way handshake, sequence numbers, and reliable ordered delivery.",
+              "taxonomy_level": "Analyze"
+            },
+            {
+              "objective": "Compare the characteristics of TCP and the User Datagram Protocol (UDP) in terms of connection state, reliability, overhead, and use cases.",
+              "taxonomy_level": "Understand"
+            }
+          ],
+          "topic_explanations": [
+            {
+              "topic": "Transport Layer Overview and Port Numbers",
+              "explanation": "The transport layer provides end-to-end communication between processes. Port numbers identify the sending and receiving application endpoints.",
+              "citations": [
+                "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+              ],
+              "definitions": [
+                "Transport Layer: Provides end-to-end communication between processes where port numbers identify sending and receiving application endpoints."
+              ],
+              "examples": [
+                "Port numbers used to identify application endpoints."
+              ]
+            },
+            {
+              "topic": "Transmission Control Protocol (TCP)",
+              "explanation": "The Transmission Control Protocol (TCP) is connection-oriented and reliable. It establishes a connection with a three-way handshake: the client sends SYN, the server replies SYN-ACK, and the client sends ACK. TCP uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery.",
+              "citations": [
+                "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+              ],
+              "definitions": [
+                "TCP (Transmission Control Protocol): A connection-oriented and reliable protocol that uses a three-way handshake, sequence numbers, acknowledgements, and retransmission for reliable, ordered delivery."
+              ],
+              "examples": [
+                "Three-way handshake: client sends SYN, server replies SYN-ACK, client sends ACK."
+              ]
+            },
+            {
+              "topic": "User Datagram Protocol (UDP)",
+              "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression. UDP has lower overhead and is used by applications such as DNS queries, streaming, and online games where timeliness may matter more than perfect reliability.",
+              "citations": [
+                "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+              ],
+              "definitions": [
+                "UDP (User Datagram Protocol): A connectionless protocol with lower overhead that does not guarantee delivery, ordering, or duplicate suppression."
+              ],
+              "examples": [
+                "Applications using UDP include DNS queries, streaming, and online games."
+              ]
+            }
+          ],
+          "important_definitions": {},
+          "key_points": [
+            "The transport layer provides end-to-end communication between processes using port numbers to identify sending and receiving application endpoints.",
+            "TCP is connection-oriented and reliable, establishing connections via a three-way handshake (SYN, SYN-ACK, ACK) and ensuring ordered delivery through sequence numbers, acknowledgements, and retransmission.",
+            "UDP is connectionless and lightweight, offering lower overhead without guaranteeing delivery, ordering, or duplicate suppression, making it ideal for time-sensitive applications like DNS queries, streaming, and online gaming."
+          ],
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "unsupported_topics": [
+            "Detailed congestion control algorithms in TCP",
+            "UDP socket programming implementation details",
+            "Detailed packet header formats for TCP and UDP"
+          ]
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Educational Assessment Designer",
+        "task_name": "quiz_generation",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:20.870482",
+        "completed_at": "2026-12-01T15:04:20.870482",
+        "duration_seconds": 0.0,
+        "input_summary": "Generate 2 MCQs, 1 descriptive",
+        "output_summary": "Produced 3 questions",
+        "output_json": {
+          "quiz_title": "Transport Layer Protocols: TCP and UDP Assessment",
+          "questions": [
+            {
+              "question_id": "Q-1",
+              "question_type": "MCQ",
+              "difficulty": "Medium",
+              "question_text": "Which of the following correctly describes the steps of the three-way handshake used by TCP to establish a connection?",
+              "options": [
+                {
+                  "identifier": "A",
+                  "text": "Client sends ACK, server replies SYN, client sends SYN-ACK."
+                },
+                {
+                  "identifier": "B",
+                  "text": "Client sends SYN, server replies SYN-ACK, client sends ACK."
+                },
+                {
+                  "identifier": "C",
+                  "text": "Server sends SYN, client replies ACK, server sends SYN-ACK."
+                },
+                {
+                  "identifier": "D",
+                  "text": "Client sends SYN-ACK, server replies SYN, client sends ACK."
+                }
+              ],
+              "correct_answer": "B",
+              "explanation": "TCP establishes a connection with a three-way handshake where the client sends SYN, the server replies SYN-ACK, and the client sends ACK.",
+              "citations": [
+                "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+              ]
+            },
+            {
+              "question_id": "Q-2",
+              "question_type": "MCQ",
+              "difficulty": "Medium",
+              "question_text": "What are the primary characteristics of the User Datagram Protocol (UDP)?",
+              "options": [
+                {
+                  "identifier": "A",
+                  "text": "Connection-oriented, reliable, and guarantees ordered delivery."
+                },
+                {
+                  "identifier": "B",
+                  "text": "Connection-oriented, lower overhead, and guarantees delivery."
+                },
+                {
+                  "identifier": "C",
+                  "text": "Connectionless, lower overhead, and does not guarantee delivery, ordering, or duplicate suppression."
+                },
+                {
+                  "identifier": "D",
+                  "text": "Connectionless, reliable, and provides duplicate suppression."
+                }
+              ],
+              "correct_answer": "C",
+              "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression, and it features lower overhead suitable for applications like streaming and DNS queries.",
+              "citations": [
+                "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+              ]
+            },
+            {
+              "question_id": "Q-3",
+              "question_type": "Descriptive",
+              "difficulty": "Medium",
+              "question_text": "Explain how the transport layer identifies communication endpoints between processes and compare the core reliability mechanisms of TCP versus UDP based on the text.",
+              "options": null,
+              "correct_answer": "The transport layer provides end-to-end communication between processes, using port numbers to identify the sending and receiving application endpoints. TCP (Transmission Control Protocol) is connection-oriented and reliable; it establishes a connection via a three-way handshake (SYN, SYN-ACK, ACK) and uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery. In contrast, UDP (User Datagram Protocol) is connectionless and has lower overhead, but it does not guarantee delivery, ordering, or duplicate suppression, making it suitable for applications like DNS queries, streaming, and online games where timeliness matters more than perfect reliability.",
+              "explanation": "This model answer accurately synthesizes the transport layer's use of port numbers, TCP's connection establishment and reliability mechanisms (sequence numbers, acknowledgments, retransmission), and UDP's connectionless nature with lower overhead and lack of guaranteed delivery.",
+              "citations": [
+                "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+              ]
+            }
+          ],
+          "total_questions": 3,
+          "difficulty_distribution": {
+            "Medium": 3
+          },
+          "unsupported_topics_detected": []
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Academic Accuracy and Evidence Reviewer",
+        "task_name": "accuracy_review",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:23.132056",
+        "completed_at": "2026-12-01T15:04:23.132056",
+        "duration_seconds": 0.0,
+        "input_summary": "Audit study notes and quiz questions",
+        "output_summary": "Verdict: APPROVED",
+        "output_json": {
+          "overall_verdict": "APPROVED",
+          "notes_accuracy_score": 1.0,
+          "quiz_accuracy_score": 1.0,
+          "question_reviews": [
+            {
+              "question_id": "Q-1",
+              "verdict": "VALID",
+              "is_answer_correct": true,
+              "is_justified_by_evidence": true,
+              "has_valid_citations": true,
+              "feedback": "The question accurately tests the TCP three-way handshake sequence and is fully substantiated by the source text."
+            },
+            {
+              "question_id": "Q-2",
+              "verdict": "VALID",
+              "is_answer_correct": true,
+              "is_justified_by_evidence": true,
+              "has_valid_citations": true,
+              "feedback": "The question precisely captures the core characteristics of UDP as stated in the source text."
+            },
+            {
+              "question_id": "Q-3",
+              "verdict": "VALID",
+              "is_answer_correct": true,
+              "is_justified_by_evidence": true,
+              "has_valid_citations": true,
+              "feedback": "The descriptive model answer correctly synthesizes port numbers, TCP connection mechanisms, and UDP characteristics directly backed by the source."
+            }
+          ],
+          "unsupported_claims": [],
+          "missing_citations": [],
+          "incorrect_answers": [],
+          "contradictions": [],
+          "revision_instructions": [],
+          "escalation_recommendations": []
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Question Verification Specialist (A2A)",
+        "task_name": "specialist_verification",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:23.169168",
+        "completed_at": "2026-12-01T15:04:23.169168",
+        "duration_seconds": 0.0,
+        "input_summary": "Verify question 'Which of the following correctly describes the steps of the ...' against 6 passages",
+        "output_summary": "Verdict: SUPPORTED - Escalation required: False",
+        "output_json": {
+          "request_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+          "specialist_name": "Question Verification Specialist",
+          "overall_verdict": "SUPPORTED",
+          "results": [
+            {
+              "question_id": "Q1",
+              "verdict": "SUPPORTED",
+              "confidence_score": 0.75,
+              "is_supported": true,
+              "conflict_detected": false,
+              "findings": [
+                "Question concepts and answer key verified with 4 supporting citation(s)."
+              ],
+              "supporting_citations": [
+                "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]",
+                "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.3 The TCP/IP Model]",
+                "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.3 Hypertext Transfer Protocol (HTTP)]",
+                "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]"
+              ],
+              "conflicting_citations": [],
+              "recommended_action": "approve"
+            }
+          ],
+          "summary": "Specialist verification concluded verdict: SUPPORTED (confidence 0.75)",
+          "evidence_analyzed_count": 6,
+          "requires_escalation": false
+        },
+        "error_details": null
+      }
+    ],
+    "created_at": "2026-12-01T15:04:07.888265",
+    "completed_at": null
+  },
+  "agent_executions": [
+    {
+      "agent_name": "RAG Service",
+      "task_name": "rag_retrieval",
+      "status": "completed",
+      "started_at": "2026-12-01T15:04:08.679683",
+      "completed_at": "2026-12-01T15:04:08.679683",
+      "duration_seconds": 0.0,
+      "input_summary": "Query: Transport Layer Protocols: TCP and UDP",
+      "output_summary": "Retrieved 6 passages. Sufficient: True",
+      "output_json": {
+        "citations": [
+          "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]",
+          "[Source: Computer_Networks_Chapter.pdf, Page 6, Section: 4.2 Chapter Summary]",
+          "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.3 The TCP/IP Model]",
+          "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.3 Hypertext Transfer Protocol (HTTP)]",
+          "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.1 Application Layer Protocols]",
+          "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]"
+        ],
+        "count": 6
+      },
+      "error_details": null
+    },
+    {
+      "agent_name": "Educational Content Analyst",
+      "task_name": "content_analysis",
+      "status": "completed",
+      "started_at": "2026-12-01T15:04:14.265887",
+      "completed_at": "2026-12-01T15:04:14.265887",
+      "duration_seconds": 0.0,
+      "input_summary": "Topic: Transport Layer Protocols: TCP and UDP",
+      "output_summary": "Generated notes with 3 topics",
+      "output_json": {
+        "chapter_title": "Transport Layer Protocols: TCP and UDP",
+        "chapter_summary": "This chapter covers the transport layer of computer networks, specifically focusing on end-to-end communication between processes using port numbers to identify endpoints. It details the Transmission Control Protocol (TCP) as a connection-oriented, reliable protocol utilizing a three-way handshake (SYN, SYN-ACK, ACK), sequence numbers, acknowledgements, and retransmission for ordered delivery. It also covers the User Datagram Protocol (UDP) as a connectionless protocol that offers lower overhead without guaranteed delivery, ordering, or duplicate suppression, making it suitable for DNS queries, streaming, and online games.",
+        "learning_objectives": [
+          {
+            "objective": "Understand the role of the transport layer in providing end-to-end communication and identifying application endpoints using port numbers.",
+            "taxonomy_level": "Understand"
+          },
+          {
+            "objective": "Analyze the mechanisms of the Transmission Control Protocol (TCP), including the three-way handshake, sequence numbers, and reliable ordered delivery.",
+            "taxonomy_level": "Analyze"
+          },
+          {
+            "objective": "Compare the characteristics of TCP and the User Datagram Protocol (UDP) in terms of connection state, reliability, overhead, and use cases.",
+            "taxonomy_level": "Understand"
+          }
+        ],
+        "topic_explanations": [
+          {
+            "topic": "Transport Layer Overview and Port Numbers",
+            "explanation": "The transport layer provides end-to-end communication between processes. Port numbers identify the sending and receiving application endpoints.",
+            "citations": [
+              "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+            ],
+            "definitions": [
+              "Transport Layer: Provides end-to-end communication between processes where port numbers identify sending and receiving application endpoints."
+            ],
+            "examples": [
+              "Port numbers used to identify application endpoints."
+            ]
+          },
+          {
+            "topic": "Transmission Control Protocol (TCP)",
+            "explanation": "The Transmission Control Protocol (TCP) is connection-oriented and reliable. It establishes a connection with a three-way handshake: the client sends SYN, the server replies SYN-ACK, and the client sends ACK. TCP uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery.",
+            "citations": [
+              "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+            ],
+            "definitions": [
+              "TCP (Transmission Control Protocol): A connection-oriented and reliable protocol that uses a three-way handshake, sequence numbers, acknowledgements, and retransmission for reliable, ordered delivery."
+            ],
+            "examples": [
+              "Three-way handshake: client sends SYN, server replies SYN-ACK, client sends ACK."
+            ]
+          },
+          {
+            "topic": "User Datagram Protocol (UDP)",
+            "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression. UDP has lower overhead and is used by applications such as DNS queries, streaming, and online games where timeliness may matter more than perfect reliability.",
+            "citations": [
+              "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+            ],
+            "definitions": [
+              "UDP (User Datagram Protocol): A connectionless protocol with lower overhead that does not guarantee delivery, ordering, or duplicate suppression."
+            ],
+            "examples": [
+              "Applications using UDP include DNS queries, streaming, and online games."
+            ]
+          }
+        ],
+        "important_definitions": {},
+        "key_points": [
+          "The transport layer provides end-to-end communication between processes using port numbers to identify sending and receiving application endpoints.",
+          "TCP is connection-oriented and reliable, establishing connections via a three-way handshake (SYN, SYN-ACK, ACK) and ensuring ordered delivery through sequence numbers, acknowledgements, and retransmission.",
+          "UDP is connectionless and lightweight, offering lower overhead without guaranteeing delivery, ordering, or duplicate suppression, making it ideal for time-sensitive applications like DNS queries, streaming, and online gaming."
+        ],
+        "citations": [
+          "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+        ],
+        "unsupported_topics": [
+          "Detailed congestion control algorithms in TCP",
+          "UDP socket programming implementation details",
+          "Detailed packet header formats for TCP and UDP"
+        ]
+      },
+      "error_details": null
+    },
+    {
+      "agent_name": "Educational Assessment Designer",
+      "task_name": "quiz_generation",
+      "status": "completed",
+      "started_at": "2026-12-01T15:04:20.870482",
+      "completed_at": "2026-12-01T15:04:20.870482",
+      "duration_seconds": 0.0,
+      "input_summary": "Generate 2 MCQs, 1 descriptive",
+      "output_summary": "Produced 3 questions",
+      "output_json": {
+        "quiz_title": "Transport Layer Protocols: TCP and UDP Assessment",
+        "questions": [
+          {
+            "question_id": "Q-1",
+            "question_type": "MCQ",
+            "difficulty": "Medium",
+            "question_text": "Which of the following correctly describes the steps of the three-way handshake used by TCP to establish a connection?",
+            "options": [
+              {
+                "identifier": "A",
+                "text": "Client sends ACK, server replies SYN, client sends SYN-ACK."
+              },
+              {
+                "identifier": "B",
+                "text": "Client sends SYN, server replies SYN-ACK, client sends ACK."
+              },
+              {
+                "identifier": "C",
+                "text": "Server sends SYN, client replies ACK, server sends SYN-ACK."
+              },
+              {
+                "identifier": "D",
+                "text": "Client sends SYN-ACK, server replies SYN, client sends ACK."
+              }
+            ],
+            "correct_answer": "B",
+            "explanation": "TCP establishes a connection with a three-way handshake where the client sends SYN, the server replies SYN-ACK, and the client sends ACK.",
+            "citations": [
+              "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+            ]
+          },
+          {
+            "question_id": "Q-2",
+            "question_type": "MCQ",
+            "difficulty": "Medium",
+            "question_text": "What are the primary characteristics of the User Datagram Protocol (UDP)?",
+            "options": [
+              {
+                "identifier": "A",
+                "text": "Connection-oriented, reliable, and guarantees ordered delivery."
+              },
+              {
+                "identifier": "B",
+                "text": "Connection-oriented, lower overhead, and guarantees delivery."
+              },
+              {
+                "identifier": "C",
+                "text": "Connectionless, lower overhead, and does not guarantee delivery, ordering, or duplicate suppression."
+              },
+              {
+                "identifier": "D",
+                "text": "Connectionless, reliable, and provides duplicate suppression."
+              }
+            ],
+            "correct_answer": "C",
+            "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression, and it features lower overhead suitable for applications like streaming and DNS queries.",
+            "citations": [
+              "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+            ]
+          },
+          {
+            "question_id": "Q-3",
+            "question_type": "Descriptive",
+            "difficulty": "Medium",
+            "question_text": "Explain how the transport layer identifies communication endpoints between processes and compare the core reliability mechanisms of TCP versus UDP based on the text.",
+            "options": null,
+            "correct_answer": "The transport layer provides end-to-end communication between processes, using port numbers to identify the sending and receiving application endpoints. TCP (Transmission Control Protocol) is connection-oriented and reliable; it establishes a connection via a three-way handshake (SYN, SYN-ACK, ACK) and uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery. In contrast, UDP (User Datagram Protocol) is connectionless and has lower overhead, but it does not guarantee delivery, ordering, or duplicate suppression, making it suitable for applications like DNS queries, streaming, and online games where timeliness matters more than perfect reliability.",
+            "explanation": "This model answer accurately synthesizes the transport layer's use of port numbers, TCP's connection establishment and reliability mechanisms (sequence numbers, acknowledgments, retransmission), and UDP's connectionless nature with lower overhead and lack of guaranteed delivery.",
+            "citations": [
+              "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+            ]
+          }
+        ],
+        "total_questions": 3,
+        "difficulty_distribution": {
+          "Medium": 3
+        },
+        "unsupported_topics_detected": []
+      },
+      "error_details": null
+    },
+    {
+      "agent_name": "Academic Accuracy and Evidence Reviewer",
+      "task_name": "accuracy_review",
+      "status": "completed",
+      "started_at": "2026-12-01T15:04:23.132056",
+      "completed_at": "2026-12-01T15:04:23.132056",
+      "duration_seconds": 0.0,
+      "input_summary": "Audit study notes and quiz questions",
+      "output_summary": "Verdict: APPROVED",
+      "output_json": {
+        "overall_verdict": "APPROVED",
+        "notes_accuracy_score": 1.0,
+        "quiz_accuracy_score": 1.0,
+        "question_reviews": [
+          {
+            "question_id": "Q-1",
+            "verdict": "VALID",
+            "is_answer_correct": true,
+            "is_justified_by_evidence": true,
+            "has_valid_citations": true,
+            "feedback": "The question accurately tests the TCP three-way handshake sequence and is fully substantiated by the source text."
+          },
+          {
+            "question_id": "Q-2",
+            "verdict": "VALID",
+            "is_answer_correct": true,
+            "is_justified_by_evidence": true,
+            "has_valid_citations": true,
+            "feedback": "The question precisely captures the core characteristics of UDP as stated in the source text."
+          },
+          {
+            "question_id": "Q-3",
+            "verdict": "VALID",
+            "is_answer_correct": true,
+            "is_justified_by_evidence": true,
+            "has_valid_citations": true,
+            "feedback": "The descriptive model answer correctly synthesizes port numbers, TCP connection mechanisms, and UDP characteristics directly backed by the source."
+          }
+        ],
+        "unsupported_claims": [],
+        "missing_citations": [],
+        "incorrect_answers": [],
+        "contradictions": [],
+        "revision_instructions": [],
+        "escalation_recommendations": []
+      },
+      "error_details": null
+    },
+    {
+      "agent_name": "Question Verification Specialist (A2A)",
+      "task_name": "specialist_verification",
+      "status": "completed",
+      "started_at": "2026-12-01T15:04:23.169168",
+      "completed_at": "2026-12-01T15:04:23.169168",
+      "duration_seconds": 0.0,
+      "input_summary": "Verify question 'Which of the following correctly describes the steps of the ...' against 6 passages",
+      "output_summary": "Verdict: SUPPORTED - Escalation required: False",
+      "output_json": {
+        "request_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+        "specialist_name": "Question Verification Specialist",
+        "overall_verdict": "SUPPORTED",
+        "results": [
+          {
+            "question_id": "Q1",
+            "verdict": "SUPPORTED",
+            "confidence_score": 0.75,
+            "is_supported": true,
+            "conflict_detected": false,
+            "findings": [
+              "Question concepts and answer key verified with 4 supporting citation(s)."
+            ],
+            "supporting_citations": [
+              "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]",
+              "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.3 The TCP/IP Model]",
+              "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.3 Hypertext Transfer Protocol (HTTP)]",
+              "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]"
+            ],
+            "conflicting_citations": [],
+            "recommended_action": "approve"
+          }
+        ],
+        "summary": "Specialist verification concluded verdict: SUPPORTED (confidence 0.75)",
+        "evidence_analyzed_count": 6,
+        "requires_escalation": false
+      },
+      "error_details": null
+    }
+  ],
+  "workflow_state": {
+    "request_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+    "document_id": "d9ee08d5-5597-4536-b858-45de069ae9e0",
+    "document_name": "Computer_Networks_Chapter.pdf",
+    "chapter_name": "Transport Layer Protocols: TCP and UDP",
+    "workflow_status": "reviewing",
+    "evidence_sufficient": true,
+    "revision_count": 0,
+    "maximum_revisions": 2,
+    "reviewer_verdict": "APPROVED",
+    "study_notes": {
+      "chapter_title": "Transport Layer Protocols: TCP and UDP",
+      "chapter_summary": "This chapter covers the transport layer of computer networks, specifically focusing on end-to-end communication between processes using port numbers to identify endpoints. It details the Transmission Control Protocol (TCP) as a connection-oriented, reliable protocol utilizing a three-way handshake (SYN, SYN-ACK, ACK), sequence numbers, acknowledgements, and retransmission for ordered delivery. It also covers the User Datagram Protocol (UDP) as a connectionless protocol that offers lower overhead without guaranteed delivery, ordering, or duplicate suppression, making it suitable for DNS queries, streaming, and online games.",
+      "learning_objectives": [
+        {
+          "objective": "Understand the role of the transport layer in providing end-to-end communication and identifying application endpoints using port numbers.",
+          "taxonomy_level": "Understand"
+        },
+        {
+          "objective": "Analyze the mechanisms of the Transmission Control Protocol (TCP), including the three-way handshake, sequence numbers, and reliable ordered delivery.",
+          "taxonomy_level": "Analyze"
+        },
+        {
+          "objective": "Compare the characteristics of TCP and the User Datagram Protocol (UDP) in terms of connection state, reliability, overhead, and use cases.",
+          "taxonomy_level": "Understand"
+        }
+      ],
+      "topic_explanations": [
+        {
+          "topic": "Transport Layer Overview and Port Numbers",
+          "explanation": "The transport layer provides end-to-end communication between processes. Port numbers identify the sending and receiving application endpoints.",
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "definitions": [
+            "Transport Layer: Provides end-to-end communication between processes where port numbers identify sending and receiving application endpoints."
+          ],
+          "examples": [
+            "Port numbers used to identify application endpoints."
+          ]
+        },
+        {
+          "topic": "Transmission Control Protocol (TCP)",
+          "explanation": "The Transmission Control Protocol (TCP) is connection-oriented and reliable. It establishes a connection with a three-way handshake: the client sends SYN, the server replies SYN-ACK, and the client sends ACK. TCP uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery.",
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "definitions": [
+            "TCP (Transmission Control Protocol): A connection-oriented and reliable protocol that uses a three-way handshake, sequence numbers, acknowledgements, and retransmission for reliable, ordered delivery."
+          ],
+          "examples": [
+            "Three-way handshake: client sends SYN, server replies SYN-ACK, client sends ACK."
+          ]
+        },
+        {
+          "topic": "User Datagram Protocol (UDP)",
+          "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression. UDP has lower overhead and is used by applications such as DNS queries, streaming, and online games where timeliness may matter more than perfect reliability.",
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "definitions": [
+            "UDP (User Datagram Protocol): A connectionless protocol with lower overhead that does not guarantee delivery, ordering, or duplicate suppression."
+          ],
+          "examples": [
+            "Applications using UDP include DNS queries, streaming, and online games."
+          ]
+        }
+      ],
+      "important_definitions": {},
+      "key_points": [
+        "The transport layer provides end-to-end communication between processes using port numbers to identify sending and receiving application endpoints.",
+        "TCP is connection-oriented and reliable, establishing connections via a three-way handshake (SYN, SYN-ACK, ACK) and ensuring ordered delivery through sequence numbers, acknowledgements, and retransmission.",
+        "UDP is connectionless and lightweight, offering lower overhead without guaranteeing delivery, ordering, or duplicate suppression, making it ideal for time-sensitive applications like DNS queries, streaming, and online gaming."
+      ],
+      "citations": [
+        "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+      ],
+      "unsupported_topics": [
+        "Detailed congestion control algorithms in TCP",
+        "UDP socket programming implementation details",
+        "Detailed packet header formats for TCP and UDP"
+      ]
+    },
+    "quiz_generation": {
+      "quiz_title": "Transport Layer Protocols: TCP and UDP Assessment",
+      "questions": [
+        {
+          "question_id": "Q-1",
+          "question_type": "MCQ",
+          "difficulty": "Medium",
+          "question_text": "Which of the following correctly describes the steps of the three-way handshake used by TCP to establish a connection?",
+          "options": [
+            {
+              "identifier": "A",
+              "text": "Client sends ACK, server replies SYN, client sends SYN-ACK."
+            },
+            {
+              "identifier": "B",
+              "text": "Client sends SYN, server replies SYN-ACK, client sends ACK."
+            },
+            {
+              "identifier": "C",
+              "text": "Server sends SYN, client replies ACK, server sends SYN-ACK."
+            },
+            {
+              "identifier": "D",
+              "text": "Client sends SYN-ACK, server replies SYN, client sends ACK."
+            }
+          ],
+          "correct_answer": "B",
+          "explanation": "TCP establishes a connection with a three-way handshake where the client sends SYN, the server replies SYN-ACK, and the client sends ACK.",
+          "citations": [
+            "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+          ]
+        },
+        {
+          "question_id": "Q-2",
+          "question_type": "MCQ",
+          "difficulty": "Medium",
+          "question_text": "What are the primary characteristics of the User Datagram Protocol (UDP)?",
+          "options": [
+            {
+              "identifier": "A",
+              "text": "Connection-oriented, reliable, and guarantees ordered delivery."
+            },
+            {
+              "identifier": "B",
+              "text": "Connection-oriented, lower overhead, and guarantees delivery."
+            },
+            {
+              "identifier": "C",
+              "text": "Connectionless, lower overhead, and does not guarantee delivery, ordering, or duplicate suppression."
+            },
+            {
+              "identifier": "D",
+              "text": "Connectionless, reliable, and provides duplicate suppression."
+            }
+          ],
+          "correct_answer": "C",
+          "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression, and it features lower overhead suitable for applications like streaming and DNS queries.",
+          "citations": [
+            "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+          ]
+        },
+        {
+          "question_id": "Q-3",
+          "question_type": "Descriptive",
+          "difficulty": "Medium",
+          "question_text": "Explain how the transport layer identifies communication endpoints between processes and compare the core reliability mechanisms of TCP versus UDP based on the text.",
+          "options": null,
+          "correct_answer": "The transport layer provides end-to-end communication between processes, using port numbers to identify the sending and receiving application endpoints. TCP (Transmission Control Protocol) is connection-oriented and reliable; it establishes a connection via a three-way handshake (SYN, SYN-ACK, ACK) and uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery. In contrast, UDP (User Datagram Protocol) is connectionless and has lower overhead, but it does not guarantee delivery, ordering, or duplicate suppression, making it suitable for applications like DNS queries, streaming, and online games where timeliness matters more than perfect reliability.",
+          "explanation": "This model answer accurately synthesizes the transport layer's use of port numbers, TCP's connection establishment and reliability mechanisms (sequence numbers, acknowledgments, retransmission), and UDP's connectionless nature with lower overhead and lack of guaranteed delivery.",
+          "citations": [
+            "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+          ]
+        }
+      ],
+      "total_questions": 3,
+      "difficulty_distribution": {
+        "Medium": 3
+      },
+      "unsupported_topics_detected": []
+    },
+    "accuracy_review": {
+      "overall_verdict": "APPROVED",
+      "notes_accuracy_score": 1.0,
+      "quiz_accuracy_score": 1.0,
+      "question_reviews": [
+        {
+          "question_id": "Q-1",
+          "verdict": "VALID",
+          "is_answer_correct": true,
+          "is_justified_by_evidence": true,
+          "has_valid_citations": true,
+          "feedback": "The question accurately tests the TCP three-way handshake sequence and is fully substantiated by the source text."
+        },
+        {
+          "question_id": "Q-2",
+          "verdict": "VALID",
+          "is_answer_correct": true,
+          "is_justified_by_evidence": true,
+          "has_valid_citations": true,
+          "feedback": "The question precisely captures the core characteristics of UDP as stated in the source text."
+        },
+        {
+          "question_id": "Q-3",
+          "verdict": "VALID",
+          "is_answer_correct": true,
+          "is_justified_by_evidence": true,
+          "has_valid_citations": true,
+          "feedback": "The descriptive model answer correctly synthesizes port numbers, TCP connection mechanisms, and UDP characteristics directly backed by the source."
+        }
+      ],
+      "unsupported_claims": [],
+      "missing_citations": [],
+      "incorrect_answers": [],
+      "contradictions": [],
+      "revision_instructions": [],
+      "escalation_recommendations": []
+    },
+    "final_output": null,
+    "execution_history": [
+      {
+        "agent_name": "RAG Service",
+        "task_name": "rag_retrieval",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:08.679683Z",
+        "completed_at": "2026-12-01T15:04:08.679683Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Query: Transport Layer Protocols: TCP and UDP",
+        "output_summary": "Retrieved 6 passages. Sufficient: True",
+        "output_json": {
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 6, Section: 4.2 Chapter Summary]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.3 The TCP/IP Model]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.3 Hypertext Transfer Protocol (HTTP)]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.1 Application Layer Protocols]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]"
+          ],
+          "count": 6
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Educational Content Analyst",
+        "task_name": "content_analysis",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:14.265887Z",
+        "completed_at": "2026-12-01T15:04:14.265887Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Topic: Transport Layer Protocols: TCP and UDP",
+        "output_summary": "Generated notes with 3 topics",
+        "output_json": {
+          "chapter_title": "Transport Layer Protocols: TCP and UDP",
+          "chapter_summary": "This chapter covers the transport layer of computer networks, specifically focusing on end-to-end communication between processes using port numbers to identify endpoints. It details the Transmission Control Protocol (TCP) as a connection-oriented, reliable protocol utilizing a three-way handshake (SYN, SYN-ACK, ACK), sequence numbers, acknowledgements, and retransmission for ordered delivery. It also covers the User Datagram Protocol (UDP) as a connectionless protocol that offers lower overhead without guaranteed delivery, ordering, or duplicate suppression, making it suitable for DNS queries, streaming, and online games.",
+          "learning_objectives": [
+            {
+              "objective": "Understand the role of the transport layer in providing end-to-end communication and identifying application endpoints using port numbers.",
+              "taxonomy_level": "Understand"
+            },
+            {
+              "objective": "Analyze the mechanisms of the Transmission Control Protocol (TCP), including the three-way handshake, sequence numbers, and reliable ordered delivery.",
+              "taxonomy_level": "Analyze"
+            },
+            {
+              "objective": "Compare the characteristics of TCP and the User Datagram Protocol (UDP) in terms of connection state, reliability, overhead, and use cases.",
+              "taxonomy_level": "Understand"
+            }
+          ],
+          "topic_explanations": [
+            {
+              "topic": "Transport Layer Overview and Port Numbers",
+              "explanation": "The transport layer provides end-to-end communication between processes. Port numbers identify the sending and receiving application endpoints.",
+              "citations": [
+                "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+              ],
+              "definitions": [
+                "Transport Layer: Provides end-to-end communication between processes where port numbers identify sending and receiving application endpoints."
+              ],
+              "examples": [
+                "Port numbers used to identify application endpoints."
+              ]
+            },
+            {
+              "topic": "Transmission Control Protocol (TCP)",
+              "explanation": "The Transmission Control Protocol (TCP) is connection-oriented and reliable. It establishes a connection with a three-way handshake: the client sends SYN, the server replies SYN-ACK, and the client sends ACK. TCP uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery.",
+              "citations": [
+                "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+              ],
+              "definitions": [
+                "TCP (Transmission Control Protocol): A connection-oriented and reliable protocol that uses a three-way handshake, sequence numbers, acknowledgements, and retransmission for reliable, ordered delivery."
+              ],
+              "examples": [
+                "Three-way handshake: client sends SYN, server replies SYN-ACK, client sends ACK."
+              ]
+            },
+            {
+              "topic": "User Datagram Protocol (UDP)",
+              "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression. UDP has lower overhead and is used by applications such as DNS queries, streaming, and online games where timeliness may matter more than perfect reliability.",
+              "citations": [
+                "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+              ],
+              "definitions": [
+                "UDP (User Datagram Protocol): A connectionless protocol with lower overhead that does not guarantee delivery, ordering, or duplicate suppression."
+              ],
+              "examples": [
+                "Applications using UDP include DNS queries, streaming, and online games."
+              ]
+            }
+          ],
+          "important_definitions": {},
+          "key_points": [
+            "The transport layer provides end-to-end communication between processes using port numbers to identify sending and receiving application endpoints.",
+            "TCP is connection-oriented and reliable, establishing connections via a three-way handshake (SYN, SYN-ACK, ACK) and ensuring ordered delivery through sequence numbers, acknowledgements, and retransmission.",
+            "UDP is connectionless and lightweight, offering lower overhead without guaranteeing delivery, ordering, or duplicate suppression, making it ideal for time-sensitive applications like DNS queries, streaming, and online gaming."
+          ],
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "unsupported_topics": [
+            "Detailed congestion control algorithms in TCP",
+            "UDP socket programming implementation details",
+            "Detailed packet header formats for TCP and UDP"
+          ]
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Educational Assessment Designer",
+        "task_name": "quiz_generation",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:20.870482Z",
+        "completed_at": "2026-12-01T15:04:20.870482Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Generate 2 MCQs, 1 descriptive",
+        "output_summary": "Produced 3 questions",
+        "output_json": {
+          "quiz_title": "Transport Layer Protocols: TCP and UDP Assessment",
+          "questions": [
+            {
+              "question_id": "Q-1",
+              "question_type": "MCQ",
+              "difficulty": "Medium",
+              "question_text": "Which of the following correctly describes the steps of the three-way handshake used by TCP to establish a connection?",
+              "options": [
+                {
+                  "identifier": "A",
+                  "text": "Client sends ACK, server replies SYN, client sends SYN-ACK."
+                },
+                {
+                  "identifier": "B",
+                  "text": "Client sends SYN, server replies SYN-ACK, client sends ACK."
+                },
+                {
+                  "identifier": "C",
+                  "text": "Server sends SYN, client replies ACK, server sends SYN-ACK."
+                },
+                {
+                  "identifier": "D",
+                  "text": "Client sends SYN-ACK, server replies SYN, client sends ACK."
+                }
+              ],
+              "correct_answer": "B",
+              "explanation": "TCP establishes a connection with a three-way handshake where the client sends SYN, the server replies SYN-ACK, and the client sends ACK.",
+              "citations": [
+                "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+              ]
+            },
+            {
+              "question_id": "Q-2",
+              "question_type": "MCQ",
+              "difficulty": "Medium",
+              "question_text": "What are the primary characteristics of the User Datagram Protocol (UDP)?",
+              "options": [
+                {
+                  "identifier": "A",
+                  "text": "Connection-oriented, reliable, and guarantees ordered delivery."
+                },
+                {
+                  "identifier": "B",
+                  "text": "Connection-oriented, lower overhead, and guarantees delivery."
+                },
+                {
+                  "identifier": "C",
+                  "text": "Connectionless, lower overhead, and does not guarantee delivery, ordering, or duplicate suppression."
+                },
+                {
+                  "identifier": "D",
+                  "text": "Connectionless, reliable, and provides duplicate suppression."
+                }
+              ],
+              "correct_answer": "C",
+              "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression, and it features lower overhead suitable for applications like streaming and DNS queries.",
+              "citations": [
+                "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+              ]
+            },
+            {
+              "question_id": "Q-3",
+              "question_type": "Descriptive",
+              "difficulty": "Medium",
+              "question_text": "Explain how the transport layer identifies communication endpoints between processes and compare the core reliability mechanisms of TCP versus UDP based on the text.",
+              "options": null,
+              "correct_answer": "The transport layer provides end-to-end communication between processes, using port numbers to identify the sending and receiving application endpoints. TCP (Transmission Control Protocol) is connection-oriented and reliable; it establishes a connection via a three-way handshake (SYN, SYN-ACK, ACK) and uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery. In contrast, UDP (User Datagram Protocol) is connectionless and has lower overhead, but it does not guarantee delivery, ordering, or duplicate suppression, making it suitable for applications like DNS queries, streaming, and online games where timeliness matters more than perfect reliability.",
+              "explanation": "This model answer accurately synthesizes the transport layer's use of port numbers, TCP's connection establishment and reliability mechanisms (sequence numbers, acknowledgments, retransmission), and UDP's connectionless nature with lower overhead and lack of guaranteed delivery.",
+              "citations": [
+                "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+              ]
+            }
+          ],
+          "total_questions": 3,
+          "difficulty_distribution": {
+            "Medium": 3
+          },
+          "unsupported_topics_detected": []
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Academic Accuracy and Evidence Reviewer",
+        "task_name": "accuracy_review",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:23.132056Z",
+        "completed_at": "2026-12-01T15:04:23.132056Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Audit study notes and quiz questions",
+        "output_summary": "Verdict: APPROVED",
+        "output_json": {
+          "overall_verdict": "APPROVED",
+          "notes_accuracy_score": 1.0,
+          "quiz_accuracy_score": 1.0,
+          "question_reviews": [
+            {
+              "question_id": "Q-1",
+              "verdict": "VALID",
+              "is_answer_correct": true,
+              "is_justified_by_evidence": true,
+              "has_valid_citations": true,
+              "feedback": "The question accurately tests the TCP three-way handshake sequence and is fully substantiated by the source text."
+            },
+            {
+              "question_id": "Q-2",
+              "verdict": "VALID",
+              "is_answer_correct": true,
+              "is_justified_by_evidence": true,
+              "has_valid_citations": true,
+              "feedback": "The question precisely captures the core characteristics of UDP as stated in the source text."
+            },
+            {
+              "question_id": "Q-3",
+              "verdict": "VALID",
+              "is_answer_correct": true,
+              "is_justified_by_evidence": true,
+              "has_valid_citations": true,
+              "feedback": "The descriptive model answer correctly synthesizes port numbers, TCP connection mechanisms, and UDP characteristics directly backed by the source."
+            }
+          ],
+          "unsupported_claims": [],
+          "missing_citations": [],
+          "incorrect_answers": [],
+          "contradictions": [],
+          "revision_instructions": [],
+          "escalation_recommendations": []
+        },
+        "error_details": null
+      },
+      {
+        "agent_name": "Question Verification Specialist (A2A)",
+        "task_name": "specialist_verification",
+        "status": "completed",
+        "started_at": "2026-12-01T15:04:23.169168Z",
+        "completed_at": "2026-12-01T15:04:23.169168Z",
+        "duration_seconds": 0.0,
+        "input_summary": "Verify question 'Which of the following correctly describes the steps of the ...' against 6 passages",
+        "output_summary": "Verdict: SUPPORTED - Escalation required: False",
+        "output_json": {
+          "request_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+          "specialist_name": "Question Verification Specialist",
+          "overall_verdict": "SUPPORTED",
+          "results": [
+            {
+              "question_id": "Q1",
+              "verdict": "SUPPORTED",
+              "confidence_score": 0.75,
+              "is_supported": true,
+              "conflict_detected": false,
+              "findings": [
+                "Question concepts and answer key verified with 4 supporting citation(s)."
+              ],
+              "supporting_citations": [
+                "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]",
+                "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.3 The TCP/IP Model]",
+                "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.3 Hypertext Transfer Protocol (HTTP)]",
+                "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]"
+              ],
+              "conflicting_citations": [],
+              "recommended_action": "approve"
+            }
+          ],
+          "summary": "Specialist verification concluded verdict: SUPPORTED (confidence 0.75)",
+          "evidence_analyzed_count": 6,
+          "requires_escalation": false
+        },
+        "error_details": null
+      }
+    ],
+    "errors": []
+  },
+  "pending_approvals_count": 1,
+  "approval_details": {
+    "approval_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+    "request_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+    "thread_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+    "document_name": "Computer_Networks_Chapter.pdf",
+    "chapter_name": "Transport Layer Protocols: TCP and UDP",
+    "workflow_status": "reviewing",
+    "revision_count": 0,
+    "maximum_revisions": 2,
+    "study_notes": {
+      "chapter_title": "Transport Layer Protocols: TCP and UDP",
+      "chapter_summary": "This chapter covers the transport layer of computer networks, specifically focusing on end-to-end communication between processes using port numbers to identify endpoints. It details the Transmission Control Protocol (TCP) as a connection-oriented, reliable protocol utilizing a three-way handshake (SYN, SYN-ACK, ACK), sequence numbers, acknowledgements, and retransmission for ordered delivery. It also covers the User Datagram Protocol (UDP) as a connectionless protocol that offers lower overhead without guaranteed delivery, ordering, or duplicate suppression, making it suitable for DNS queries, streaming, and online games.",
+      "learning_objectives": [
+        {
+          "objective": "Understand the role of the transport layer in providing end-to-end communication and identifying application endpoints using port numbers.",
+          "taxonomy_level": "Understand"
+        },
+        {
+          "objective": "Analyze the mechanisms of the Transmission Control Protocol (TCP), including the three-way handshake, sequence numbers, and reliable ordered delivery.",
+          "taxonomy_level": "Analyze"
+        },
+        {
+          "objective": "Compare the characteristics of TCP and the User Datagram Protocol (UDP) in terms of connection state, reliability, overhead, and use cases.",
+          "taxonomy_level": "Understand"
+        }
+      ],
+      "topic_explanations": [
+        {
+          "topic": "Transport Layer Overview and Port Numbers",
+          "explanation": "The transport layer provides end-to-end communication between processes. Port numbers identify the sending and receiving application endpoints.",
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "definitions": [
+            "Transport Layer: Provides end-to-end communication between processes where port numbers identify sending and receiving application endpoints."
+          ],
+          "examples": [
+            "Port numbers used to identify application endpoints."
+          ]
+        },
+        {
+          "topic": "Transmission Control Protocol (TCP)",
+          "explanation": "The Transmission Control Protocol (TCP) is connection-oriented and reliable. It establishes a connection with a three-way handshake: the client sends SYN, the server replies SYN-ACK, and the client sends ACK. TCP uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery.",
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "definitions": [
+            "TCP (Transmission Control Protocol): A connection-oriented and reliable protocol that uses a three-way handshake, sequence numbers, acknowledgements, and retransmission for reliable, ordered delivery."
+          ],
+          "examples": [
+            "Three-way handshake: client sends SYN, server replies SYN-ACK, client sends ACK."
+          ]
+        },
+        {
+          "topic": "User Datagram Protocol (UDP)",
+          "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression. UDP has lower overhead and is used by applications such as DNS queries, streaming, and online games where timeliness may matter more than perfect reliability.",
+          "citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+          ],
+          "definitions": [
+            "UDP (User Datagram Protocol): A connectionless protocol with lower overhead that does not guarantee delivery, ordering, or duplicate suppression."
+          ],
+          "examples": [
+            "Applications using UDP include DNS queries, streaming, and online games."
+          ]
+        }
+      ],
+      "important_definitions": {},
+      "key_points": [
+        "The transport layer provides end-to-end communication between processes using port numbers to identify sending and receiving application endpoints.",
+        "TCP is connection-oriented and reliable, establishing connections via a three-way handshake (SYN, SYN-ACK, ACK) and ensuring ordered delivery through sequence numbers, acknowledgements, and retransmission.",
+        "UDP is connectionless and lightweight, offering lower overhead without guaranteeing delivery, ordering, or duplicate suppression, making it ideal for time-sensitive applications like DNS queries, streaming, and online gaming."
+      ],
+      "citations": [
+        "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]"
+      ],
+      "unsupported_topics": [
+        "Detailed congestion control algorithms in TCP",
+        "UDP socket programming implementation details",
+        "Detailed packet header formats for TCP and UDP"
+      ]
+    },
+    "quiz": {
+      "quiz_title": "Transport Layer Protocols: TCP and UDP Assessment",
+      "questions": [
+        {
+          "question_id": "Q-1",
+          "question_type": "MCQ",
+          "difficulty": "Medium",
+          "question_text": "Which of the following correctly describes the steps of the three-way handshake used by TCP to establish a connection?",
+          "options": [
+            {
+              "identifier": "A",
+              "text": "Client sends ACK, server replies SYN, client sends SYN-ACK."
+            },
+            {
+              "identifier": "B",
+              "text": "Client sends SYN, server replies SYN-ACK, client sends ACK."
+            },
+            {
+              "identifier": "C",
+              "text": "Server sends SYN, client replies ACK, server sends SYN-ACK."
+            },
+            {
+              "identifier": "D",
+              "text": "Client sends SYN-ACK, server replies SYN, client sends ACK."
+            }
+          ],
+          "correct_answer": "B",
+          "explanation": "TCP establishes a connection with a three-way handshake where the client sends SYN, the server replies SYN-ACK, and the client sends ACK.",
+          "citations": [
+            "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+          ]
+        },
+        {
+          "question_id": "Q-2",
+          "question_type": "MCQ",
+          "difficulty": "Medium",
+          "question_text": "What are the primary characteristics of the User Datagram Protocol (UDP)?",
+          "options": [
+            {
+              "identifier": "A",
+              "text": "Connection-oriented, reliable, and guarantees ordered delivery."
+            },
+            {
+              "identifier": "B",
+              "text": "Connection-oriented, lower overhead, and guarantees delivery."
+            },
+            {
+              "identifier": "C",
+              "text": "Connectionless, lower overhead, and does not guarantee delivery, ordering, or duplicate suppression."
+            },
+            {
+              "identifier": "D",
+              "text": "Connectionless, reliable, and provides duplicate suppression."
+            }
+          ],
+          "correct_answer": "C",
+          "explanation": "The User Datagram Protocol (UDP) is connectionless and does not guarantee delivery, ordering, or duplicate suppression, and it features lower overhead suitable for applications like streaming and DNS queries.",
+          "citations": [
+            "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+          ]
+        },
+        {
+          "question_id": "Q-3",
+          "question_type": "Descriptive",
+          "difficulty": "Medium",
+          "question_text": "Explain how the transport layer identifies communication endpoints between processes and compare the core reliability mechanisms of TCP versus UDP based on the text.",
+          "options": null,
+          "correct_answer": "The transport layer provides end-to-end communication between processes, using port numbers to identify the sending and receiving application endpoints. TCP (Transmission Control Protocol) is connection-oriented and reliable; it establishes a connection via a three-way handshake (SYN, SYN-ACK, ACK) and uses sequence numbers, acknowledgements, and retransmission to provide reliable, ordered delivery. In contrast, UDP (User Datagram Protocol) is connectionless and has lower overhead, but it does not guarantee delivery, ordering, or duplicate suppression, making it suitable for applications like DNS queries, streaming, and online games where timeliness matters more than perfect reliability.",
+          "explanation": "This model answer accurately synthesizes the transport layer's use of port numbers, TCP's connection establishment and reliability mechanisms (sequence numbers, acknowledgments, retransmission), and UDP's connectionless nature with lower overhead and lack of guaranteed delivery.",
+          "citations": [
+            "Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP"
+          ]
+        }
+      ],
+      "total_questions": 3,
+      "difficulty_distribution": {
+        "Medium": 3
+      },
+      "unsupported_topics_detected": []
+    },
+    "accuracy_review": {
+      "overall_verdict": "APPROVED",
+      "notes_accuracy_score": 1.0,
+      "quiz_accuracy_score": 1.0,
+      "question_reviews": [
+        {
+          "question_id": "Q-1",
+          "verdict": "VALID",
+          "is_answer_correct": true,
+          "is_justified_by_evidence": true,
+          "has_valid_citations": true,
+          "feedback": "The question accurately tests the TCP three-way handshake sequence and is fully substantiated by the source text."
+        },
+        {
+          "question_id": "Q-2",
+          "verdict": "VALID",
+          "is_answer_correct": true,
+          "is_justified_by_evidence": true,
+          "has_valid_citations": true,
+          "feedback": "The question precisely captures the core characteristics of UDP as stated in the source text."
+        },
+        {
+          "question_id": "Q-3",
+          "verdict": "VALID",
+          "is_answer_correct": true,
+          "is_justified_by_evidence": true,
+          "has_valid_citations": true,
+          "feedback": "The descriptive model answer correctly synthesizes port numbers, TCP connection mechanisms, and UDP characteristics directly backed by the source."
+        }
+      ],
+      "unsupported_claims": [],
+      "missing_citations": [],
+      "incorrect_answers": [],
+      "contradictions": [],
+      "revision_instructions": [],
+      "escalation_recommendations": []
+    },
+    "specialist_verification": {
+      "request_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+      "specialist_name": "Question Verification Specialist",
+      "overall_verdict": "SUPPORTED",
+      "results": [
+        {
+          "question_id": "Q1",
+          "verdict": "SUPPORTED",
+          "confidence_score": 0.75,
+          "is_supported": true,
+          "conflict_detected": false,
+          "findings": [
+            "Question concepts and answer key verified with 4 supporting citation(s)."
+          ],
+          "supporting_citations": [
+            "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.3 The TCP/IP Model]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.3 Hypertext Transfer Protocol (HTTP)]",
+            "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]"
+          ],
+          "conflicting_citations": [],
+          "recommended_action": "approve"
+        }
+      ],
+      "summary": "Specialist verification concluded verdict: SUPPORTED (confidence 0.75)",
+      "evidence_analyzed_count": 6,
+      "requires_escalation": false
+    },
+    "citations": [
+      "[Source: Computer_Networks_Chapter.pdf, Page 4, Section: 2.4 Transport Layer: TCP and UDP]",
+      "[Source: Computer_Networks_Chapter.pdf, Page 6, Section: 4.2 Chapter Summary]",
+      "[Source: Computer_Networks_Chapter.pdf, Page 2, Section: 1.3 The TCP/IP Model]",
+      "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.3 Hypertext Transfer Protocol (HTTP)]",
+      "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.1 Application Layer Protocols]",
+      "[Source: Computer_Networks_Chapter.pdf, Page 5, Section: 3.2 Domain Name System (DNS)]"
+    ],
+    "conflict_detected": false,
+    "conflict_details": null,
+    "approval_history": [],
+    "created_at": "2026-12-01T15:04:07.888265"
+  },
+  "pending_content_delivery_block_status": 403,
+  "pending_content_delivery_block_body": {
+    "error": {
+      "type": "http_error",
+      "message": "Generation request '4cfb6cc7-c8bc-4265-a948-a074596dba94' is in status 'waiting_for_approval', not completed.",
+      "request_id": "274e6564-aa52-4eaa-9ee8-bc9aab513f43"
+    }
+  }
+}

@@ -5,6 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "eduagent-delivery",
+        "authentication": "headerAuth",
         "options": {}
       },
       "id": "1",
@@ -15,7 +16,13 @@
         240,
         300
       ],
-      "webhookId": "eduagent-delivery"
+      "webhookId": "eduagent-delivery",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aZ4AQPdHvZqDIWDL",
+          "name": "Header Auth account"
+        }
+      }
     },
     {
       "parameters": {
@@ -27,6 +34,10 @@
             },
             {
               "value1": "={{ $json.body.recipient_email }}",
+              "operation": "isNotEmpty"
+            },
+            {
+              "value1": "={{ $json.body.execution_id }}",
               "operation": "isNotEmpty"
             }
           ]
@@ -45,13 +56,11 @@
       "parameters": {
         "method": "POST",
         "url": "http://api:8000/api/automation/callbacks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "X-N8N-Secret",
-              "value": "={{ $env.N8N_SHARED_SECRET }}"
-            },
             {
               "name": "Content-Type",
               "value": "application/json"
@@ -59,26 +68,8 @@
           ]
         },
         "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "event_type",
-              "value": "execution-started"
-            },
-            {
-              "name": "request_id",
-              "value": "={{ $('Webhook Trigger').item.json.body.request_id }}"
-            },
-            {
-              "name": "execution_id",
-              "value": "={{ $('Webhook Trigger').item.json.body.execution_id }}"
-            },
-            {
-              "name": "n8n_execution_id",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_type: 'execution-started', request_id: $('Webhook Trigger').first().json.body.request_id, execution_id: $('Webhook Trigger').first().json.body.execution_id, n8n_execution_id: $execution.id }) }}",
         "options": {}
       },
       "id": "3",
@@ -88,21 +79,26 @@
       "position": [
         680,
         200
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aZ4AQPdHvZqDIWDL",
+          "name": "Header Auth account"
+        }
+      }
     },
     {
       "parameters": {
-        "url": "=http://api:8000/api/automation/approved-content/{{ $('Webhook Trigger').item.json.body.request_id }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-N8N-Secret",
-              "value": "={{ $env.N8N_SHARED_SECRET }}"
+        "url": "=http://api:8000/api/automation/approved-content/{{ $('Webhook Trigger').first().json.body.request_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
             }
-          ]
-        },
-        "options": {}
+          }
+        }
       },
       "id": "4",
       "name": "Fetch Approved Content",
@@ -111,7 +107,13 @@
       "position": [
         900,
         200
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aZ4AQPdHvZqDIWDL",
+          "name": "Header Auth account"
+        }
+      }
     },
     {
       "parameters": {
@@ -139,7 +141,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const item = $input.item.json;\nconst token = 'EDU-' + item.request_id.slice(0, 8) + '-' + Math.random().toString(36).substring(2, 10);\n\nlet questionsHtml = '';\nif (item.quiz && item.quiz.questions) {\n  questionsHtml = item.quiz.questions.map((q, idx) => `\n    <div style=\"margin-bottom: 12px; padding: 10px; background: #fafafa; border-left: 3px solid #6366f1;\">\n      <p><strong>Q${idx + 1} (${q.question_type || 'MCQ'}):</strong> ${q.question}</p>\n      ${q.options ? '<ul>' + q.options.map(opt => `<li>${opt}</li>`).join('') + '</ul>' : ''}\n      <p style=\"color: #059669;\"><strong>Answer:</strong> ${q.correct_answer}</p>\n      <p style=\"font-size: 0.9em; color: #6b7280;\"><em>Explanation:</em> ${q.explanation || ''}</p>\n    </div>\n  `).join('');\n}\n\nconst htmlBody = `\n  <div style=\"font-family: sans-serif; max-width: 680px; margin: 0 auto; padding: 20px;\">\n    <h2 style=\"color: #4f46e5;\">EduAgent: ${item.chapter_topic}</h2>\n    <p style=\"font-size: 0.85em; color: #9ca3af;\">Tracking Token: <code>${token}</code> | Teacher Approved by ${item.teacher_id}</p>\n    <hr style=\"border: 0; border-top: 1px solid #e5e7eb;\" />\n    <h3>Study Notes</h3>\n    <div style=\"background: #f9fafb; padding: 14px; border-radius: 6px; white-space: pre-wrap;\">${item.study_notes.content || item.study_notes.summary || ''}</div>\n    <h3 style=\"margin-top: 20px;\">Quiz Questions</h3>\n    ${questionsHtml}\n  </div>\n`;\n\nreturn {\n  json: {\n    ...item,\n    correlation_token: token,\n    subject: `[EduAgent] Study Materials & Quiz: ${item.chapter_topic} [${token}]`,\n    email_html: htmlBody,\n    recipient_email: $('Webhook Trigger').item.json.body.recipient_email,\n    execution_id: $('Webhook Trigger').item.json.body.execution_id\n  }\n};"
+        "jsCode": "const item = $input.item.json;\nconst token = 'EDU-' + item.request_id.slice(0, 8) + '-' + Math.random().toString(36).substring(2, 10);\nconst notes = item.study_notes || {};\nconst summary = notes.chapter_summary || notes.content || notes.summary || '';\n\nconst objectives = (notes.learning_objectives || []).map(obj => {\n  if (typeof obj === 'object' && obj !== null) {\n    return `<li>${obj.taxonomy_level ? `[${obj.taxonomy_level}] ` : ''}${obj.objective || ''}</li>`;\n  }\n  return `<li>${obj}</li>`;\n}).join('');\n\nconst topicsHtml = (notes.topic_explanations || []).map(t => `\n  <div style=\"margin-bottom: 12px; padding: 10px; background: #f8fafc; border-radius: 6px;\">\n    <h4 style=\"margin: 0 0 6px;\">${t.topic || ''}</h4>\n    <p style=\"margin: 0 0 6px;\">${t.explanation || ''}</p>\n    ${t.citations && t.citations.length ? `<p style=\"margin: 0; font-size: 0.8em; color: #64748b;\">Sources: ${t.citations.join(', ')}</p>` : ''}\n  </div>\n`).join('');\n\nlet questionsHtml = '';\nif (item.quiz && item.quiz.questions) {\n  questionsHtml = item.quiz.questions.map((q, idx) => {\n    const qText = q.question_text || q.question || '';\n    const opts = (q.options || []).map(opt => {\n      if (typeof opt === 'object' && opt !== null) {\n        return `<li><strong>${opt.identifier || ''}.</strong> ${opt.text || ''}</li>`;\n      }\n      return `<li>${opt}</li>`;\n    }).join('');\n    const qCits = (q.citations || []).length ? `<p style=\"font-size: 0.8em; color: #64748b;\">Citations: ${q.citations.join(', ')}</p>` : '';\n    return `\n      <div style=\"margin-bottom: 12px; padding: 10px; background: #fafafa; border-left: 3px solid #6366f1;\">\n        <p><strong>Q${idx + 1} (${q.question_type || 'MCQ'}):</strong> ${qText}</p>\n        ${opts ? '<ul>' + opts + '</ul>' : ''}\n        <p style=\"color: #059669;\"><strong>Answer:</strong> ${q.correct_answer || ''}</p>\n        <p style=\"font-size: 0.9em; color: #6b7280;\"><em>Explanation:</em> ${q.explanation || ''}</p>\n        ${qCits}\n      </div>\n    `;\n  }).join('');\n}\n\nconst citationsList = (item.citations || []).map(c => {\n  if (typeof c === 'object' && c !== null) {\n    return `<li>${c.citation || (`Page ${c.page_number || '?'}: ${c.snippet || ''}`)}</li>`;\n  }\n  return `<li>${c}</li>`;\n}).join('');\n\nconst htmlBody = `\n  <div style=\"font-family: sans-serif; max-width: 680px; margin: 0 auto; padding: 20px;\">\n    <h2 style=\"color: #4f46e5;\">EduAgent: ${item.chapter_topic}</h2>\n    <p style=\"font-size: 0.85em; color: #9ca3af;\">Tracking Token: <code>${token}</code> | Teacher Approved by ${item.teacher_id}</p>\n    <hr style=\"border: 0; border-top: 1px solid #e5e7eb;\" />\n    ${objectives ? `<h3>Learning Objectives</h3><ul>${objectives}</ul>` : ''}\n    <h3>Study Notes</h3>\n    <div style=\"background: #f9fafb; padding: 14px; border-radius: 6px; white-space: pre-wrap;\">${summary}</div>\n    ${topicsHtml}\n    <h3 style=\"margin-top: 20px;\">Quiz Questions</h3>\n    ${questionsHtml}\n    ${citationsList ? `<h3>Source Citations</h3><ul style=\"font-size: 0.85em; color: #4b5563;\">${citationsList}</ul>` : ''}\n  </div>\n`;\n\nconst webhookBody = $('Webhook Trigger').first().json.body;\nreturn {\n  json: {\n    ...item,\n    correlation_token: token,\n    subject: `[EduAgent] Study Materials & Quiz: ${item.chapter_topic} [${token}]`,\n    email_html: htmlBody,\n    recipient_email: webhookBody.recipient_email,\n    execution_id: webhookBody.execution_id\n  }\n};"
       },
       "id": "6",
       "name": "Format Email & Token",
@@ -152,7 +154,7 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.SMTP_FROM_EMAIL }}",
+        "fromEmail": "={{ $env.SMTP_FROM_EMAIL || 'pushkarbhuyar@gmail.com' }}",
         "toEmail": "={{ $json.recipient_email }}",
         "subject": "={{ $json.subject }}",
         "html": "={{ $json.email_html }}",
@@ -168,8 +170,8 @@
       ],
       "credentials": {
         "smtp": {
-          "id": "eduagent_smtp",
-          "name": "EduAgent SMTP"
+          "id": "FXmW3LBdjZBvjVN8",
+          "name": "SMTP account"
         }
       }
     },
@@ -177,13 +179,11 @@
       "parameters": {
         "method": "POST",
         "url": "http://api:8000/api/automation/callbacks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "X-N8N-Secret",
-              "value": "={{ $env.N8N_SHARED_SECRET }}"
-            },
             {
               "name": "Content-Type",
               "value": "application/json"
@@ -191,34 +191,8 @@
           ]
         },
         "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "event_type",
-              "value": "email-sent"
-            },
-            {
-              "name": "request_id",
-              "value": "={{ $('Format Email & Token').item.json.request_id }}"
-            },
-            {
-              "name": "execution_id",
-              "value": "={{ $('Format Email & Token').item.json.execution_id }}"
-            },
-            {
-              "name": "recipient_email",
-              "value": "={{ $('Format Email & Token').item.json.recipient_email }}"
-            },
-            {
-              "name": "correlation_token",
-              "value": "={{ $('Format Email & Token').item.json.correlation_token }}"
-            },
-            {
-              "name": "message_id",
-              "value": "={{ $json.messageId || ('<' + $('Format Email & Token').item.json.correlation_token + '@smtp.local>') }}"
-            }
-          ]
-        },
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_type: 'email-sent', request_id: $('Format Email & Token').first().json.request_id, execution_id: $('Format Email & Token').first().json.execution_id, recipient_email: $('Format Email & Token').first().json.recipient_email, correlation_token: $('Format Email & Token').first().json.correlation_token, message_id: $json.messageId || null }) }}",
         "options": {}
       },
       "id": "8",
@@ -228,6 +202,25 @@
       "position": [
         1780,
         180
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aZ4AQPdHvZqDIWDL",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const incoming = $input.item.json || {};\nconst formatted = $('Format Email & Token').first().json;\nconst attempt = incoming._next_attempt || 1;\nreturn {\n  json: {\n    request_id: formatted.request_id,\n    execution_id: formatted.execution_id,\n    correlation_token: formatted.correlation_token,\n    recipient_email: formatted.recipient_email,\n    poll_attempt: attempt,\n    max_attempts: 3\n  }\n};"
+      },
+      "id": "9",
+      "name": "Prepare Poll State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        180
       ]
     },
     {
@@ -235,12 +228,12 @@
         "amount": 5,
         "unit": "seconds"
       },
-      "id": "9",
+      "id": "10",
       "name": "Wait for Ingestion",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1,
       "position": [
-        2000,
+        2180,
         180
       ]
     },
@@ -248,13 +241,11 @@
       "parameters": {
         "method": "POST",
         "url": "http://api:8000/api/automation/verify-receipt",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "X-N8N-Secret",
-              "value": "={{ $env.N8N_SHARED_SECRET }}"
-            },
             {
               "name": "Content-Type",
               "value": "application/json"
@@ -262,32 +253,24 @@
           ]
         },
         "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "execution_id",
-              "value": "={{ $('Format Email & Token').item.json.execution_id }}"
-            },
-            {
-              "name": "correlation_token",
-              "value": "={{ $('Format Email & Token').item.json.correlation_token }}"
-            },
-            {
-              "name": "timeout_seconds",
-              "value": 10
-            }
-          ]
-        },
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ execution_id: $('Prepare Poll State').first().json.execution_id, correlation_token: $('Prepare Poll State').first().json.correlation_token, timeout_seconds: 10 }) }}",
         "options": {}
       },
-      "id": "10",
+      "id": "11",
       "name": "Call Inbox Verification API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
       "position": [
-        2220,
+        2380,
         180
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aZ4AQPdHvZqDIWDL",
+          "name": "Header Auth account"
+        }
+      }
     },
     {
       "parameters": {
@@ -300,12 +283,12 @@
           ]
         }
       },
-      "id": "11",
+      "id": "12",
       "name": "Is Receipt Verified?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        2440,
+        2580,
         180
       ]
     },
@@ -313,13 +296,11 @@
       "parameters": {
         "method": "POST",
         "url": "http://api:8000/api/automation/callbacks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "X-N8N-Secret",
-              "value": "={{ $env.N8N_SHARED_SECRET }}"
-            },
             {
               "name": "Content-Type",
               "value": "application/json"
@@ -327,109 +308,68 @@
           ]
         },
         "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "event_type",
-              "value": "receipt-verified"
-            },
-            {
-              "name": "request_id",
-              "value": "={{ $('Format Email & Token').item.json.request_id }}"
-            },
-            {
-              "name": "execution_id",
-              "value": "={{ $('Format Email & Token').item.json.execution_id }}"
-            },
-            {
-              "name": "correlation_token",
-              "value": "={{ $('Call Inbox Verification API').item.json.correlation_token }}"
-            },
-            {
-              "name": "message_id",
-              "value": "={{ $('Call Inbox Verification API').item.json.message_id }}"
-            },
-            {
-              "name": "verification_method",
-              "value": "={{ $('Call Inbox Verification API').item.json.verification_method }}"
-            },
-            {
-              "name": "verification_details",
-              "value": "={{ $('Call Inbox Verification API').item.json.verification_details }}"
-            }
-          ]
-        },
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_type: 'receipt-verified', request_id: $('Prepare Poll State').first().json.request_id, execution_id: $('Prepare Poll State').first().json.execution_id, correlation_token: $json.correlation_token, message_id: $json.message_id || null, verification_method: $json.verification_method || 'IMAP_SEARCH', verification_details: $json.verification_details || {} }) }}",
         "options": {}
       },
-      "id": "12",
+      "id": "13",
       "name": "Notify Receipt Verified",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
       "position": [
-        2680,
-        140
-      ]
+        2820,
+        100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aZ4AQPdHvZqDIWDL",
+          "name": "Header Auth account"
+        }
+      }
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "http://api:8000/api/automation/callbacks",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "conditions": {
+          "number": [
             {
-              "name": "X-N8N-Secret",
-              "value": "={{ $env.N8N_SHARED_SECRET }}"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
+              "value1": "={{ $('Prepare Poll State').first().json.poll_attempt }}",
+              "operation": "smaller",
+              "value2": "={{ $('Prepare Poll State').first().json.max_attempts }}"
             }
           ]
-        },
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "event_type",
-              "value": "execution-failed"
-            },
-            {
-              "name": "request_id",
-              "value": "={{ $('Format Email & Token').item.json.request_id }}"
-            },
-            {
-              "name": "execution_id",
-              "value": "={{ $('Format Email & Token').item.json.execution_id }}"
-            },
-            {
-              "name": "error_message",
-              "value": "={{ $('Call Inbox Verification API').item.json.message || 'Inbox verification timed out or message not found.' }}"
-            }
-          ]
-        },
-        "options": {}
+        }
       },
-      "id": "13",
-      "name": "Notify Verification Failed",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "id": "14",
+      "name": "Can Retry Verification?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
       "position": [
-        2680,
+        2820,
         280
       ]
     },
     {
       "parameters": {
+        "jsCode": "const state = $('Prepare Poll State').first().json;\nreturn {\n  json: {\n    _next_attempt: (state.poll_attempt || 1) + 1\n  }\n};"
+      },
+      "id": "15",
+      "name": "Increment Poll Attempt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2820,
+        460
+      ]
+    },
+    {
+      "parameters": {
         "method": "POST",
         "url": "http://api:8000/api/automation/callbacks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "X-N8N-Secret",
-              "value": "={{ $env.N8N_SHARED_SECRET }}"
-            },
             {
               "name": "Content-Type",
               "value": "application/json"
@@ -437,36 +377,59 @@
           ]
         },
         "sendBody": true,
-        "bodyParameters": {
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_type: 'execution-failed', request_id: $('Prepare Poll State').first().json.request_id, execution_id: $('Prepare Poll State').first().json.execution_id, error_message: $('Call Inbox Verification API').first().json.message || 'Inbox verification timed out or message not found after bounded retries.' }) }}",
+        "options": {}
+      },
+      "id": "16",
+      "name": "Notify Verification Failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        3060,
+        280
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aZ4AQPdHvZqDIWDL",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/automation/callbacks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
           "parameters": [
             {
-              "name": "event_type",
-              "value": "execution-failed"
-            },
-            {
-              "name": "request_id",
-              "value": "={{ $('Webhook Trigger').item.json.body.request_id }}"
-            },
-            {
-              "name": "execution_id",
-              "value": "={{ $('Webhook Trigger').item.json.body.execution_id }}"
-            },
-            {
-              "name": "error_message",
-              "value": "Workflow rejected: Content is not approved by teacher."
+              "name": "Content-Type",
+              "value": "application/json"
             }
           ]
         },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_type: 'execution-failed', request_id: $('Webhook Trigger').first().json.body.request_id, execution_id: $('Webhook Trigger').first().json.body.execution_id, error_message: 'Workflow rejected: Content is not approved by teacher.' }) }}",
         "options": {}
       },
-      "id": "14",
+      "id": "17",
       "name": "Notify Policy Violation",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
       "position": [
         1340,
-        340
-      ]
+        360
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aZ4AQPdHvZqDIWDL",
+          "name": "Header Auth account"
+        }
+      }
     }
   ],
   "connections": {
@@ -558,6 +521,17 @@
       "main": [
         [
           {
+            "node": "Prepare Poll State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Poll State": {
+      "main": [
+        [
+          {
             "node": "Wait for Ingestion",
             "type": "main",
             "index": 0
@@ -598,7 +572,36 @@
         ],
         [
           {
+            "node": "Can Retry Verification?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can Retry Verification?": {
+      "main": [
+        [
+          {
+            "node": "Increment Poll Attempt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Notify Verification Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Increment Poll Attempt": {
+      "main": [
+        [
+          {
+            "node": "Prepare Poll State",
             "type": "main",
             "index": 0
           }

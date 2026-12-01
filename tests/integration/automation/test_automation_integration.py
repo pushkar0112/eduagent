@@ -91,6 +91,18 @@ def test_direct_delivery_and_receipt_verification_lifecycle(test_settings):
                 },
             }
         )
+        email_service.verify_inbox_receipt = (
+            lambda correlation_token, expected_recipient=None, timeout_seconds=None, poll_interval=None: {  # type: ignore[method-assign]
+                "verified": True,
+                "verification_method": "IMAP_SEARCH",
+                "received_at": datetime.now(UTC),
+                "details": {
+                    "subject": f"[EduAgent] Study Materials & Quiz: Plant Physiology & Calvin Cycle [{correlation_token}]",
+                    "message_id": f"<{correlation_token}@smtp.gmail.com>",
+                    "recipient": expected_recipient or "biology-class@eduagent.internal",
+                },
+            }
+        )
         auto_service = AutomationService(db, email_service=email_service)
 
         # 1. Trigger delivery

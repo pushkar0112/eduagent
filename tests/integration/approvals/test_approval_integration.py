@@ -382,6 +382,7 @@ def test_full_hitl_revision_request_lifecycle(hitl_test_env):
     )
     assert res_rev.status_code == 200
     assert res_rev.json()["decision"] == "REQUEST_REVISION"
+    assert res_rev.json()["workflow_status"] == "waiting_for_approval"
 
     # Graph should have looped through revision -> accuracy_review -> paused again at human_approval!
     snap_paused_again = graph.get_state(cfg)

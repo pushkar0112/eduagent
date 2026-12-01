@@ -82,7 +82,9 @@ class SpecialistA2AExecutor(AgentExecutor):
 def create_specialist_app(base_url: str | None = None) -> FastAPI:
     """Factory creating the FastAPI application for the A2A Specialist service."""
     settings = get_settings()
-    server_base_url = base_url or f"http://{settings.a2a_host}:{settings.a2a_port}"
+    server_base_url = (
+        base_url or settings.a2a_specialist_url or f"http://{settings.a2a_host}:{settings.a2a_port}"
+    )
 
     app = FastAPI(
         title="EduAgent Question Verification Specialist",

@@ -1,21 +1,20 @@
 # n8n workflows
 
-The exported, importable workflow is added in **Phase 7** as
-`eduagent_workflow.json`.
+The exported, importable workflow is `n8n/workflows/eduagent_approved_content_delivery.json`.
 
-Planned flow:
+Flow:
 
-1. **Webhook Trigger** (`POST /webhook/eduagent-generate`) with shared-secret
-   header validation.
-2. **Validate** required fields (document ID, chapter, difficulty, question
-   count, request ID).
-3. **HTTP Request** to the FastAPI backend (`POST /api/generate`).
-4. **Result tracking** (`GET /api/requests/{request_id}`) until the workflow
-   reaches the approval gate.
-5. **Approval check** (`GET /api/requests/{request_id}/approval`) - abort email
-   if not approved.
-6. **Gmail/SMTP** delivery of the approved study material and quiz.
-7. **Record execution** back to the backend and write an execution record.
+1. **Webhook Trigger** (`POST /webhook/eduagent-delivery`) with `X-N8N-Secret`
+   header authentication (`httpHeaderAuth` credential).
+2. **Validate Request Payload** (`request_id`, `recipient_email`, `execution_id`).
+3. **Notify Execution Started** (`POST /api/automation/callbacks`).
+4. **Fetch Approved Content** (`GET /api/automation/approved-content/{request_id}`)
+   - strictly rejects unapproved, pending, or rejected materials.
+5. **Verify Teacher Approval** IF node - notifies policy violation on failure.
+6. **Format Email & Token** - renders `StudyNotes` and `QuizGeneration` HTML with unique correlation token `EDU-<id>-<rand>`.
+7. **Send Email via SMTP** - authoritative email sender using n8n's SMTP credential.
+8. **Notify Email Sent** (`POST /api/automation/callbacks`).
+9. **Bounded IMAP Verification Loop** - waits for mailbox ingestion and calls `POST /api/automation/verify-receipt` (up to `max_attempts=3`), triggering `receipt-verified` only when verified or `execution-failed` upon timeout.
 
 Credentials are configured in n8n's credential manager and referenced by name.
 The exported JSON must not contain passwords, tokens, or API keys.

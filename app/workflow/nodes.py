@@ -322,16 +322,25 @@ class WorkflowNodeFactory:
         # Select a primary question to verify, or default to general verification
         q_text = "General course concepts"
         correct_ans = ""
-        options = []
-        if quiz and quiz.mcq_questions:
+        options: list[str] = []
+        if quiz and getattr(quiz, "questions", None):
+            first_q = quiz.questions[0]
+            q_text = getattr(first_q, "question_text", None) or getattr(first_q, "question", q_text)
+            correct_ans = getattr(first_q, "correct_answer", "")
+            raw_opts = getattr(first_q, "options", None) or []
+            options = [
+                f"{opt.identifier}. {opt.text}" if hasattr(opt, "identifier") else str(opt)
+                for opt in raw_opts
+            ]
+        elif quiz and getattr(quiz, "mcq_questions", None):
             first_q = quiz.mcq_questions[0]
-            q_text = first_q.question
-            correct_ans = first_q.correct_answer
-            options = first_q.options
-        elif quiz and quiz.descriptive_questions:
+            q_text = getattr(first_q, "question", q_text)
+            correct_ans = getattr(first_q, "correct_answer", "")
+            options = list(getattr(first_q, "options", None) or [])
+        elif quiz and getattr(quiz, "descriptive_questions", None):
             first_desc = quiz.descriptive_questions[0]
-            q_text = first_desc.question
-            correct_ans = " ".join(first_desc.key_points_expected)
+            q_text = getattr(first_desc, "question", q_text)
+            correct_ans = " ".join(getattr(first_desc, "key_points_expected", []) or [])
 
         verification_req = VerificationRequest(
             request_id=request_id,
@@ -394,6 +403,19 @@ class WorkflowNodeFactory:
                 updates["revision_instructions"] = existing_instructions
 
         return updates
+
+    def specialist_verification_sync_node(self, state: EduAgentWorkflowState) -> dict[str, Any]:
+        """Synchronous LangGraph wrapper around async specialist_verification_node."""
+        import asyncio
+        from concurrent.futures import ThreadPoolExecutor
+
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return asyncio.run(self.specialist_verification_node(state))
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            return pool.submit(asyncio.run, self.specialist_verification_node(state)).result()
 
     # ------------------------------------------------------------- Node F
     def revision_node(self, state: EduAgentWorkflowState) -> dict[str, Any]:

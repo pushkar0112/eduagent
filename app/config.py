@@ -97,6 +97,7 @@ class Settings(BaseSettings):
     # IMAP inbox verification (proof of receipt, not just "sent")
     imap_host: str = "imap.gmail.com"
     imap_port: int = 993
+    imap_use_ssl: bool = True
     imap_username: str | None = None
     imap_password: SecretStr | None = None
     imap_mailbox: str = "INBOX"
