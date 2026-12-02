@@ -254,8 +254,10 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ execution_id: $('Prepare Poll State').first().json.execution_id, correlation_token: $('Prepare Poll State').first().json.correlation_token, timeout_seconds: 10 }) }}",
-        "options": {}
+        "jsonBody": "={{ JSON.stringify({ execution_id: $('Prepare Poll State').last().json.execution_id, correlation_token: $('Prepare Poll State').last().json.correlation_token, timeout_seconds: 15 }) }}",
+        "options": {
+          "timeout": 30000
+        }
       },
       "id": "11",
       "name": "Call Inbox Verification API",
@@ -309,7 +311,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ event_type: 'receipt-verified', request_id: $('Prepare Poll State').first().json.request_id, execution_id: $('Prepare Poll State').first().json.execution_id, correlation_token: $json.correlation_token, message_id: $json.message_id || null, verification_method: $json.verification_method || 'IMAP_SEARCH', verification_details: $json.verification_details || {} }) }}",
+        "jsonBody": "={{ JSON.stringify({ event_type: 'receipt-verified', request_id: $('Prepare Poll State').last().json.request_id, execution_id: $('Prepare Poll State').last().json.execution_id, correlation_token: $json.correlation_token, message_id: $json.message_id || null, verification_method: $json.verification_method || 'IMAP_SEARCH', verification_details: $json.verification_details || {} }) }}",
         "options": {}
       },
       "id": "13",
@@ -332,9 +334,9 @@
         "conditions": {
           "number": [
             {
-              "value1": "={{ $('Prepare Poll State').first().json.poll_attempt }}",
+              "value1": "={{ $('Prepare Poll State').last().json.poll_attempt }}",
               "operation": "smaller",
-              "value2": "={{ $('Prepare Poll State').first().json.max_attempts }}"
+              "value2": "={{ $('Prepare Poll State').last().json.max_attempts }}"
             }
           ]
         }
@@ -350,7 +352,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const state = $('Prepare Poll State').first().json;\nreturn {\n  json: {\n    _next_attempt: (state.poll_attempt || 1) + 1\n  }\n};"
+        "jsCode": "const state = $('Prepare Poll State').last().json;\nreturn {\n  json: {\n    _next_attempt: (state.poll_attempt || 1) + 1\n  }\n};"
       },
       "id": "15",
       "name": "Increment Poll Attempt",
@@ -378,7 +380,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ event_type: 'execution-failed', request_id: $('Prepare Poll State').first().json.request_id, execution_id: $('Prepare Poll State').first().json.execution_id, error_message: $('Call Inbox Verification API').first().json.message || 'Inbox verification timed out or message not found after bounded retries.' }) }}",
+        "jsonBody": "={{ JSON.stringify({ event_type: 'execution-failed', request_id: $('Prepare Poll State').last().json.request_id, execution_id: $('Prepare Poll State').last().json.execution_id, error_message: $('Call Inbox Verification API').last().json.message || 'Inbox verification timed out or message not found after bounded retries.' }) }}",
         "options": {}
       },
       "id": "16",

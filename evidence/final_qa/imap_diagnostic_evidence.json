@@ -1,0 +1,56 @@
+{
+  "diagnostic_timestamp": "2026-12-02T12:48:24Z",
+  "mode": "read_only_audit_no_email_sent",
+  "request_id": "4cfb6cc7-c8bc-4265-a948-a074596dba94",
+  "execution_id": "05351855-bbf3-4a3d-bc24-d135a439e776",
+  "correlation_token": "EDU-4cfb6cc7-t5qzr8et",
+  "configured_email_test_inbox": "pushkarbhuyar92@gmail.com",
+  "configured_imap_username": "pushkarbhuyar@gmail.com",
+  "mailbox_ownership_match": false,
+  "existing_db_state": {
+    "generation_request_status": "completed",
+    "teacher_approval_decision": "APPROVE",
+    "automation_execution_status": "FAILED",
+    "n8n_execution_id": "2",
+    "email_delivery_status": "SENT",
+    "stored_message_id": "<269f7d61-8b99-f88c-9bc0-f54b631fa421@gmail.com>"
+  },
+  "imap_folder_scan": {
+    "INBOX": {
+      "message_count": 2328,
+      "subject_search_hits": 0,
+      "text_search_hits": 0
+    },
+    "[Gmail]/All Mail": {
+      "message_count": 2342,
+      "subject_search_hits": [2334],
+      "text_search_hits": [2334]
+    },
+    "[Gmail]/Sent Mail": {
+      "message_count": 14,
+      "subject_search_hits": [14],
+      "text_search_hits": [14]
+    }
+  },
+  "found_sent_copy_headers": {
+    "From": "pushkarbhuyar@gmail.com",
+    "To": "pushkarbhuyar92@gmail.com",
+    "Subject": "[EduAgent] Study Materials & Quiz: Transport Layer Protocols: TCP\\r\\n and UDP [EDU-4cfb6cc7-t5qzr8et]",
+    "Date": "Tue, 01 Dec 2026 15:41:26 +0000",
+    "Message-ID": "<269f7d61-8b99-f88c-9bc0-f54b631fa421@gmail.com>",
+    "X-Correlation-Token": null,
+    "Delivered-To": null,
+    "Received_is_outbound_esmtpsa": true,
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Transfer-Encoding": "quoted-printable",
+    "token_present_in_decoded_body": true
+  },
+  "remediated_verifier_result": {
+    "verified": false,
+    "verification_method": "IMAP_SEARCH",
+    "received_at": null,
+    "details": {
+      "error": "Configured IMAP mailbox ('pushkarbhuyar@gmail.com') does not match expected recipient ('pushkarbhuyar92@gmail.com'), and no inbound Delivered-To header matches 'pushkarbhuyar92@gmail.com'."
+    }
+  }
+}

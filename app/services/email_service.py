@@ -2,21 +2,143 @@
 
 from __future__ import annotations
 
+import contextlib
 import email
 import imaplib
+import re
 import smtplib
 import time
 import uuid
 from datetime import UTC, datetime
 from email.header import decode_header
+from email.message import Message
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.utils import getaddresses, parsedate_to_datetime
 from typing import Any
 
 from app.config import Settings, get_settings
 from app.logging_config import get_logger
 
 logger = get_logger(__name__)
+
+
+def _decode_mime_header(raw_value: str | None) -> str:
+    """Decode full multi-part RFC 2047 MIME headers and collapse folded whitespace."""
+    if not raw_value:
+        return ""
+    parts: list[str] = []
+    for chunk, charset in decode_header(raw_value):
+        if isinstance(chunk, bytes):
+            encoding = charset or "utf-8"
+            try:
+                parts.append(chunk.decode(encoding, errors="replace"))
+            except LookupError:
+                parts.append(chunk.decode("utf-8", errors="replace"))
+        else:
+            parts.append(str(chunk))
+    return re.sub(r"\s+", " ", "".join(parts)).strip()
+
+
+def _extract_text_bodies(msg: Message) -> str:
+    """Extract decoded plain-text and HTML body segments from a MIME email."""
+    chunks: list[str] = []
+    parts = msg.walk() if msg.is_multipart() else [msg]
+    for part in parts:
+        if part.is_multipart():
+            continue
+        if part.get_content_type() not in ("text/plain", "text/html"):
+            continue
+        payload = part.get_payload(decode=True)
+        if payload is None:
+            raw_payload = part.get_payload()
+            if isinstance(raw_payload, str):
+                chunks.append(raw_payload)
+            continue
+        charset = part.get_content_charset() or "utf-8"
+        try:
+            chunks.append(payload.decode(charset, errors="replace"))
+        except LookupError:
+            chunks.append(payload.decode("utf-8", errors="replace"))
+    return "\n".join(chunks)
+
+
+def _extract_recipient_addresses(msg: Message) -> list[str]:
+    """Parse normalized email addresses from recipient delivery headers."""
+    header_vals: list[str] = []
+    for header in ("To", "Cc", "Delivered-To", "X-Original-To"):
+        header_vals.extend(msg.get_all(header) or [])
+    parsed = getaddresses(header_vals)
+    seen: list[str] = []
+    for _, addr in parsed:
+        clean = addr.strip().lower()
+        if clean and clean not in seen:
+            seen.append(clean)
+    return seen
+
+
+def _parse_received_timestamp(msg: Message) -> datetime:
+    """Parse email Date header into UTC datetime, defaulting safely to now."""
+    raw_date = msg.get("Date")
+    if raw_date:
+        try:
+            dt = parsedate_to_datetime(raw_date)
+            if dt.tzinfo is None:
+                return dt.replace(tzinfo=UTC)
+            return dt.astimezone(UTC)
+        except Exception:
+            pass
+    return datetime.now(UTC)
+
+
+def _is_outbound_sent_copy(
+    msg: Message,
+    folder: str,
+    imap_username: str | None,
+    expected_recipient: str | None,
+) -> tuple[bool, str | None]:
+    """Reject sender's own outbound Sent Mail copies so they never count as inbox receipt."""
+    folder_lower = folder.lower()
+    if "sent" in folder_lower:
+        return True, "Message resides in outbound Sent folder, not recipient inbox."
+
+    delivered_to = [
+        addr.lower() for _, addr in getaddresses(msg.get_all("Delivered-To") or []) if addr
+    ]
+    x_orig_to = [
+        addr.lower() for _, addr in getaddresses(msg.get_all("X-Original-To") or []) if addr
+    ]
+    inbound_headers = set(delivered_to + x_orig_to)
+
+    if (
+        expected_recipient
+        and imap_username
+        and expected_recipient.strip().lower() != imap_username.strip().lower()
+        and expected_recipient.strip().lower() not in inbound_headers
+    ):
+        return (
+            True,
+            (
+                f"Configured IMAP mailbox ('{imap_username}') does not match expected recipient "
+                f"('{expected_recipient}'), and no inbound Delivered-To header matches '{expected_recipient}'."
+            ),
+        )
+
+    if "[gmail]/all mail" in folder_lower:
+        received_headers = " ".join(msg.get_all("Received") or []).lower()
+        from_addrs = [addr.lower() for _, addr in getaddresses(msg.get_all("From") or []) if addr]
+        if (
+            imap_username
+            and imap_username.strip().lower() in from_addrs
+            and not inbound_headers
+            and "esmtpsa" in received_headers
+        ):
+            return (
+                True,
+                "Found only an outbound Sent copy in [Gmail]/All Mail without inbound Delivered-To proof.",
+            )
+
+    return False, None
 
 
 def generate_correlation_token(request_id: str) -> str:
@@ -235,6 +357,182 @@ class EmailService:
             logger.error("Failed to send email to %s: %s", recipient_email, e)
             raise RuntimeError(f"SMTP delivery failed: {e}") from e
 
+    def _connect_imap(self, timeout: int) -> imaplib.IMAP4:
+        """Open an authenticated IMAP connection with socket timeout."""
+        if self.settings.imap_use_ssl:
+            mail: imaplib.IMAP4 = imaplib.IMAP4_SSL(
+                self.settings.imap_host, self.settings.imap_port
+            )
+        else:
+            mail = imaplib.IMAP4(self.settings.imap_host, self.settings.imap_port)
+
+        sock = getattr(mail, "sock", None)
+        if sock is not None and hasattr(sock, "settimeout"):
+            sock.settimeout(max(15.0, float(timeout)))
+
+        mail.login(
+            self.settings.imap_username or "",
+            self.settings.imap_password.get_secret_value() if self.settings.imap_password else "",
+        )
+        return mail
+
+    def _get_search_folders(self, mail: imaplib.IMAP4) -> list[str]:
+        """Determine folders to inspect (primary mailbox plus Gmail All Mail if available)."""
+        folders = [self.settings.imap_mailbox]
+        if "gmail" not in self.settings.imap_host.lower():
+            return folders
+        try:
+            typ, listed = mail.list()
+            if typ == "OK" and isinstance(listed, list):
+                joined = " ".join(
+                    item.decode(errors="replace") if isinstance(item, bytes) else str(item)
+                    for item in listed
+                )
+                if "[Gmail]/All Mail" in joined and "[Gmail]/All Mail" not in folders:
+                    folders.append('"[Gmail]/All Mail"')
+        except Exception:
+            pass
+        return folders
+
+    def _inspect_message(
+        self,
+        raw_email: bytes,
+        correlation_token: str,
+        expected_recipient: str | None,
+        folder: str,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Inspect one RFC822 message for correlation token, recipient match, and inbound proof."""
+        parsed_msg = email.message_from_bytes(raw_email)
+        subject = _decode_mime_header(parsed_msg.get("Subject"))
+        corr_header = _decode_mime_header(parsed_msg.get("X-Correlation-Token"))
+        body_text = _extract_text_bodies(parsed_msg)
+
+        matched_in: list[str] = []
+        if correlation_token in subject:
+            matched_in.append("subject")
+        if correlation_token in corr_header:
+            matched_in.append("x-correlation-token")
+        if correlation_token in body_text:
+            matched_in.append("body")
+
+        if not matched_in:
+            return None, None
+
+        recipients = _extract_recipient_addresses(parsed_msg)
+        msg_id = parsed_msg.get("Message-ID")
+
+        if expected_recipient:
+            exp_clean = expected_recipient.strip().lower()
+            if exp_clean not in recipients:
+                actual_display = parsed_msg.get("To", "") or ", ".join(recipients)
+                return None, (
+                    f"Recipient mismatch: expected '{expected_recipient}', "
+                    f"found '{actual_display}' in email headers."
+                )
+
+        is_sent_copy, sent_reason = _is_outbound_sent_copy(
+            parsed_msg,
+            folder=folder,
+            imap_username=self.settings.imap_username,
+            expected_recipient=expected_recipient,
+        )
+        if is_sent_copy:
+            return None, sent_reason
+
+        received_at = _parse_received_timestamp(parsed_msg)
+        return (
+            {
+                "verified": True,
+                "verification_method": "IMAP_SEARCH",
+                "received_at": received_at,
+                "details": {
+                    "subject": subject,
+                    "message_id": msg_id,
+                    "recipient": expected_recipient or ", ".join(recipients),
+                    "matched_recipients": recipients,
+                    "folder": folder.strip('"'),
+                    "matched_in": matched_in,
+                    "date": parsed_msg.get("Date"),
+                },
+            },
+            None,
+        )
+
+    def _search_folder_for_token(
+        self,
+        mail: imaplib.IMAP4,
+        folder: str,
+        correlation_token: str,
+        expected_recipient: str | None,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Select a folder and search for matching receipt message."""
+        try:
+            sel_typ, sel_data = mail.select(folder, readonly=True)
+        except TypeError:
+            sel_typ, sel_data = mail.select(folder)
+        if sel_typ != "OK":
+            return None, None
+
+        # Fast indexed search first: Subject or X-Correlation-Token header
+        header_query = f'(OR (SUBJECT "{correlation_token}") (HEADER X-Correlation-Token "{correlation_token}"))'
+        try:
+            typ, data = mail.search(None, header_query)
+        except imaplib.IMAP4.error:
+            typ, data = mail.search(None, f'(SUBJECT "{correlation_token}")')
+
+        msg_nums: list[bytes] = []
+        if typ == "OK" and data and data[0]:
+            msg_nums = list(reversed(data[0].split()))
+
+        total = 0
+        if sel_data and sel_data[0]:
+            try:
+                total = int(sel_data[0].decode() if isinstance(sel_data[0], bytes) else sel_data[0])
+            except Exception:
+                total = 0
+
+        # Bounded recent TEXT search (last 3 days) when token is only in body or MIME-folded
+        if not msg_nums and typ == "OK" and total > 0:
+            from datetime import timedelta
+
+            since_str = (datetime.now(UTC) - timedelta(days=3)).strftime("%d-%b-%Y")
+            try:
+                t_txt, d_txt = mail.search(None, f'(SINCE {since_str} TEXT "{correlation_token}")')
+                if t_txt == "OK" and d_txt and d_txt[0]:
+                    msg_nums = list(reversed(d_txt[0].split()))
+            except Exception:
+                pass
+
+        # MIME fallback: if server-side search missed base64-encoded headers/bodies, inspect latest 10
+        if not msg_nums and total > 0:
+            start_num = max(1, total - 9)
+            msg_nums = [str(i).encode() for i in range(total, start_num - 1, -1)]
+
+        last_mismatch: str | None = None
+        for num in msg_nums[:15]:
+            try:
+                f_typ, msg_data = mail.fetch(num, "(RFC822)")
+            except Exception:
+                continue
+            if f_typ != "OK" or not msg_data or not isinstance(msg_data[0], tuple):
+                continue
+            raw_email = msg_data[0][1]
+            if not isinstance(raw_email, (bytes, bytearray)):
+                continue
+
+            matched, mismatch_err = self._inspect_message(
+                bytes(raw_email),
+                correlation_token=correlation_token,
+                expected_recipient=expected_recipient,
+                folder=folder,
+            )
+            if matched:
+                return matched, None
+            if mismatch_err:
+                last_mismatch = mismatch_err
+
+        return None, last_mismatch
+
     def verify_inbox_receipt(
         self,
         correlation_token: str,
@@ -260,83 +558,55 @@ class EmailService:
                 },
             }
 
+        clean_token = (correlation_token or "").strip()
+        if not clean_token:
+            return {
+                "verified": False,
+                "verification_method": "IMAP_SEARCH",
+                "received_at": None,
+                "details": {"error": "Missing correlation token for IMAP receipt search."},
+            }
+
         timeout = timeout_seconds or self.settings.imap_search_timeout_seconds
         start_time = time.time()
         last_error: str | None = None
 
-        while time.time() - start_time < timeout:
+        while True:
+            mail: imaplib.IMAP4 | None = None
             try:
-                if self.settings.imap_use_ssl:
-                    mail: imaplib.IMAP4 = imaplib.IMAP4_SSL(
-                        self.settings.imap_host, self.settings.imap_port
+                mail = self._connect_imap(timeout)
+                folders = self._get_search_folders(mail)
+                for folder in folders:
+                    matched, mismatch_err = self._search_folder_for_token(
+                        mail,
+                        folder=folder,
+                        correlation_token=clean_token,
+                        expected_recipient=expected_recipient,
                     )
-                else:
-                    mail = imaplib.IMAP4(self.settings.imap_host, self.settings.imap_port)
-                mail.login(
-                    self.settings.imap_username or "",
-                    self.settings.imap_password.get_secret_value()
-                    if self.settings.imap_password
-                    else "",
-                )
-                mail.select(self.settings.imap_mailbox, readonly=True)
-
-                # Search by subject or full body containing correlation_token
-                typ, data = mail.search(None, f'(SUBJECT "{correlation_token}")')
-                if typ == "OK" and data[0]:
-                    msg_nums = data[0].split()
-                    latest_num = msg_nums[-1]
-                    _, msg_data = mail.fetch(latest_num, "(RFC822)")
-                    raw_email = msg_data[0][1]
-                    parsed_msg = email.message_from_bytes(raw_email)
-
-                    subject_raw = parsed_msg.get("Subject", "")
-                    subject, encoding = decode_header(subject_raw)[0]
-                    if isinstance(subject, bytes):
-                        subject = subject.decode(encoding or "utf-8", errors="replace")
-
-                    actual_to = parsed_msg.get("To", "")
-                    msg_id = parsed_msg.get("Message-ID")
-
-                    mail.close()
-                    mail.logout()
-
-                    # Validate expected recipient if specified
-                    if expected_recipient and expected_recipient.lower() not in actual_to.lower():
-                        logger.warning(
-                            "Found message with token %s but recipient mismatch: expected %s, found %s",
-                            correlation_token,
-                            expected_recipient,
-                            actual_to,
-                        )
-                        return {
-                            "verified": False,
-                            "verification_method": "IMAP_SEARCH",
-                            "received_at": None,
-                            "details": {
-                                "error": f"Recipient mismatch: expected '{expected_recipient}', found '{actual_to}' in email headers.",
-                                "subject": subject,
-                                "message_id": msg_id,
-                            },
-                        }
-
-                    logger.info("IMAP receipt verified for token %s", correlation_token)
+                    if matched:
+                        logger.info("IMAP receipt verified for token %s", clean_token)
+                        return matched
+                    if mismatch_err:
+                        last_error = mismatch_err
+            except imaplib.IMAP4.error as e:
+                last_error = f"IMAP authentication/protocol error: {e}"
+                logger.warning("IMAP protocol error during verification: %s", last_error)
+                if "authentication" in str(e).lower() or "invalid credentials" in str(e).lower():
                     return {
-                        "verified": True,
+                        "verified": False,
                         "verification_method": "IMAP_SEARCH",
-                        "received_at": datetime.now(UTC),
-                        "details": {
-                            "subject": subject,
-                            "message_id": msg_id,
-                            "recipient": actual_to,
-                            "date": parsed_msg.get("Date"),
-                        },
+                        "received_at": None,
+                        "details": {"error": last_error},
                     }
-
-                mail.close()
-                mail.logout()
             except Exception as e:
-                last_error = f"{type(e).__name__}: {e}"
+                last_error = f"IMAP connection/search failed ({type(e).__name__}: {e})"
                 logger.debug("IMAP polling check attempt failed: %s", last_error)
+            finally:
+                if mail is not None:
+                    with contextlib.suppress(Exception):
+                        mail.close()
+                    with contextlib.suppress(Exception):
+                        mail.logout()
 
             remaining = timeout - (time.time() - start_time)
             if remaining <= 0:
@@ -344,9 +614,9 @@ class EmailService:
             time.sleep(min(poll_interval, remaining))
 
         error_msg = (
-            f"IMAP connection/search failed ({last_error})"
+            last_error
             if last_error
-            else f"Timeout after {timeout}s waiting for email with token {correlation_token}"
+            else f"Timeout after {timeout}s waiting for email with token {clean_token}"
         )
         return {
             "verified": False,

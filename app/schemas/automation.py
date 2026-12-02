@@ -99,8 +99,10 @@ class AutomationCallbackResponse(BaseModel):
 class VerifyReceiptRequest(BaseModel):
     """Payload to trigger actual mailbox search and verify receipt."""
 
-    execution_id: str = Field(..., description="Automation execution ID")
-    correlation_token: str = Field(..., description="Unique correlation token embedded in email")
+    execution_id: str = Field(..., min_length=1, description="Automation execution ID")
+    correlation_token: str = Field(
+        ..., min_length=1, description="Unique correlation token embedded in email"
+    )
     timeout_seconds: int = Field(
         default=5, ge=1, le=120, description="Max polling timeout in seconds"
     )

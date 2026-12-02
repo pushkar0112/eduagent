@@ -2,7 +2,7 @@
 
 > **Assignment:** Multi-Agent Systems with RAG
 > **Problem statement 2:** Study Material and Quiz Generator
-> **Status:** Phase 6 complete - PDF ingestion, page-aware chunking, Gemini embedding integration, persistent ChromaDB, retrieval, citations, insufficient-evidence detection, document APIs, three collaborating CrewAI agents, LangGraph workflow orchestration with typed state, conditional routing, bounded revision loop, SQLite checkpointing, independent A2A Question Verification Specialist protocol service, and LangGraph Human-in-the-Loop teacher approval interrupt/resume (`interrupt()` / `Command(resume=...)`) with auditable decision history, rejection terminal state, and revision loopback. Live Gemini verification is pending an API key; everything else is implemented and tested. n8n, email, and UI follow in Phases 7-10.
+> **Status:** **Phases 1–7 implemented.** PDF ingestion, page-aware chunking, Gemini embedding integration, persistent ChromaDB, retrieval with citations, insufficient-evidence detection, three collaborating CrewAI agents, LangGraph workflow orchestration with SQLite checkpointing, separate-process A2A Question Verification Specialist, LangGraph Human-in-the-Loop teacher approval (`interrupt()` / `Command(resume=...)`), n8n automation workflow (`eduagent_approved_content_delivery.json`), Gmail SMTP delivery, and Gmail IMAP receipt verification are implemented. See **Section 16 (Limitations)** for the IMAP mailbox-ownership requirement on live Gmail receipt verification. Phase 8 (Streamlit UI) follows next.
 
 EduAgent is an end-to-end educational application in which a teacher uploads a
 course PDF and receives grounded study notes plus MCQ and descriptive questions.
@@ -52,7 +52,7 @@ uncited, and hard to audit. EduAgent addresses this with:
 | Contradiction analysis and specialist escalation routing | Phase 5 | **Implemented** |
 | Human approval LangGraph interrupt/resume & teacher approval APIs | Phase 6 | **Implemented** |
 | Auditable teacher approval history & rejection terminal states | Phase 6 | **Implemented** |
-| n8n workflow export, real Gmail SMTP + IMAP receipt verification | Phase 7 | Planned |
+| n8n workflow export, approval gate, Gmail SMTP delivery, IMAP receipt verification | Phase 7 | **Implemented (live IMAP receipt requires IMAP credentials matching `EMAIL_TEST_INBOX`)** |
 | Streamlit dashboard (8 pages) | Phase 8 | Planned |
 | Integration tests and curated evidence | Phase 9 | Planned |
 | Final documentation, diagram, GitHub submission | Phase 10 | Planned |
@@ -154,42 +154,35 @@ EduAgent/
 │   │   ├── deps.py           # teacher API-key auth, n8n shared-secret auth
 │   │   ├── documents.py      # upload, list, detail, delete
 │   │   ├── rag.py            # /api/rag/retrieve, /api/rag/ask
+│   │   ├── generation.py     # /api/generation/* (run, result, agents, workflow)
+│   │   ├── approvals.py      # /api/approvals/* (pending, detail, decision, history)
+│   │   ├── automation.py     # /api/automation/* (approved-content, trigger, verify-receipt, callbacks, status)
 │   │   └── health.py         # /api/health, /api/auth/me
 │   ├── db/
 │   │   ├── base.py           # declarative base, UUID + timestamp mixins
 │   │   └── session.py        # engine, session factory, SQLite pragmas
-│   ├── models/
-│   │   └── document.py       # Document + DocumentChunk ORM models
-│   ├── schemas/
-│   │   ├── documents.py      # upload/list/detail/delete schemas
-│   │   └── rag.py            # retrieval and grounded-answer schemas
-│   ├── rag/
-│   │   ├── ingestion.py      # PyMuPDF extraction, hashing, headings
-│   │   ├── chunking.py       # page-bounded, section-aligned chunks
-│   │   ├── embeddings.py     # Gemini embedding provider + retries
-│   │   ├── vector_store.py   # persistent ChromaDB storage/filters/deletion
-│   │   ├── retrieval.py      # similarity search + evidence threshold
-│   │   ├── citations.py      # exact citation formatting/verification
-│   │   ├── service.py        # unified ingestion/retrieval service
-│   │   └── types.py          # shared chunk/passage/result models
-│   ├── agents/               # CrewAI agents (Phase 3)
-│   ├── workflow/             # LangGraph state + graph (Phase 4)
-│   ├── a2a/                  # specialist server/client (Phase 5)
-│   ├── services/             # email, n8n, evidence writers (Phase 6-7)
-│   └── utils/
-├── frontend/                 # Streamlit app (Phase 8)
-├── n8n/                      # exported workflow JSON (Phase 7)
+│   ├── models/               # Document, GenerationRequest, TeacherApproval, AutomationExecution, EmailDelivery
+│   ├── schemas/              # documents, rag, approval, automation, common
+│   ├── rag/                  # PyMuPDF ingestion, chunking, Gemini embeddings, ChromaDB, citations
+│   ├── agents/               # CrewAI Content Analyst, Quiz Creator, Accuracy Reviewer
+│   ├── crew/                 # StudyGenerationCrew orchestration
+│   ├── workflow/             # LangGraph StateGraph, routing, HITL interrupt nodes, SqliteSaver
+│   ├── a2a/                  # A2A Question Verification Specialist server (:9000) & client
+│   └── services/             # generation_service, approval_service, automation_service, email_service
+├── n8n/workflows/            # Exportable n8n workflow (eduagent_approved_content_delivery.json)
 ├── sample_documents/         # original sample PDFs, generated by script
 │   ├── networks/
 │   ├── data_structures/
 │   ├── conflicting/
 │   └── insufficient/
-├── evidence/                 # real execution artifacts, by category
+├── evidence/                 # execution & QA artifacts, by category
 │   ├── rag_citations/
 │   ├── a2a_exchange/
 │   ├── conflict_resolution/
 │   ├── human_approval/
-│   └── email_receipt/
+│   ├── n8n_automation/
+│   ├── phase7_live_acceptance/
+│   └── final_qa/             # FINAL_QA_REPORT.md + IMAP diagnostic evidence
 ├── tests/
 │   ├── unit/
 │   │   └── rag/              # offline ingestion, chunking, retrieval, API tests
@@ -423,7 +416,18 @@ smaller than `CHUNK_SIZE`). Invalid configuration fails fast with a clear error.
 
 ---
 
-## 11. Running the backend
+## 11. Running the Services
+
+### Local Development (Separate Processes)
+
+1. **Start the A2A Question Verification Specialist (port 9000):**
+
+```bash
+.venv/bin/python -m uvicorn app.a2a.specialist_server:create_specialist_app \
+  --host 127.0.0.1 --port 9000 --factory
+```
+
+2. **Start the FastAPI Backend (port 8000):**
 
 ```bash
 make run
@@ -431,10 +435,12 @@ make run
 .venv/bin/uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Check it:
+3. **Health & Auth Checks:**
 
 ```bash
 curl -s http://localhost:8000/api/health | python -m json.tool
+curl -s http://localhost:9000/health | python -m json.tool
+curl -s http://localhost:9000/.well-known/agent-card.json | python -m json.tool
 curl -s http://localhost:8000/api/auth/me \
   -H "X-Teacher-API-Key: $TEACHER_API_KEY"
 ```
@@ -442,54 +448,44 @@ curl -s http://localhost:8000/api/auth/me \
 - Swagger UI: <http://localhost:8000/docs>
 - Health: <http://localhost:8000/api/health>
 - OpenAPI: <http://localhost:8000/openapi.json>
+- A2A Agent Card: <http://localhost:9000/.well-known/agent-card.json>
 
-Without credentials, `/api/health` reports `gemini`, `email`, and `inbox`
-components as `not_configured`. That is expected and does not make the service
-unhealthy. Document upload and retrieval require a real `GOOGLE_API_KEY`; without
-one they return a clear `embedding_not_configured` error.
+Without credentials, `/api/health` reports unconfigured external subsystems as `not_configured` without marking the API unhealthy.
 
-### Phase 2 API examples
+### Key API Endpoints (Phases 2–7)
 
-```bash
-# Upload and index a PDF
-curl -s -X POST http://localhost:8000/api/documents/upload \
-  -H "X-Teacher-API-Key: $TEACHER_API_KEY" \
-  -F "file=@sample_documents/networks/Computer_Networks_Chapter.pdf" \
-  -F "subject=Computer Networks" | python -m json.tool
+| Group | Method | Endpoint | Auth | Purpose |
+|---|---|---|---|---|
+| **System** | `GET` | `/api/health` | Public | DB, storage, Gemini, email, A2A status |
+| **Documents** | `POST` | `/api/documents/upload` | Teacher key | Upload & index PDF into SQLite + ChromaDB |
+| **RAG** | `POST` | `/api/rag/retrieve`, `/api/rag/ask` | Teacher key | Retrieve passages, citations, grounded extracts |
+| **Generation** | `POST` | `/api/generation/run` | Teacher key | Launch CrewAI + LangGraph + A2A workflow |
+| **Generation** | `GET` | `/api/generation/{request_id}/result` | Public | Inspect notes, quiz, accuracy review |
+| **Generation** | `GET` | `/api/generation/{request_id}/workflow` | Public | Inspect LangGraph checkpoint & A2A state |
+| **Approvals** | `GET` | `/api/approvals/pending` | Teacher key | List runs paused at `human_approval` |
+| **Approvals** | `POST` | `/api/approvals/{approval_id}/decision` | Teacher key | Submit `APPROVE`, `REJECT`, or `REQUEST_REVISION` |
+| **Approvals** | `GET` | `/api/approvals/{approval_id}/history` | Teacher key | Audit trail of teacher decisions |
+| **Automation** | `POST` | `/api/automation/trigger-delivery` | Teacher key | Trigger n8n delivery for approved material |
+| **Automation** | `GET` | `/api/automation/approved-content/{request_id}` | `X-N8N-Secret` | Fetch strictly approved notes/quiz (`403` otherwise) |
+| **Automation** | `POST` | `/api/automation/verify-receipt` | `X-N8N-Secret` | Search recipient IMAP inbox by correlation token |
+| **Automation** | `POST` | `/api/automation/callbacks` | `X-N8N-Secret` | Record `execution-started`, `email-sent`, `receipt-verified`, `execution-failed` |
+| **Automation** | `GET` | `/api/automation/status/{request_id}` | Teacher key | Inspect execution and email delivery verification status |
 
-# Retrieve grounded passages and citations
-curl -s -X POST http://localhost:8000/api/rag/retrieve \
-  -H "X-Teacher-API-Key: $TEACHER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"query":"What algorithm does OSPF use to compute shortest paths?","top_k":4,"min_score":0.25}' \
-  | python -m json.tool
-
-# Grounded extract (verbatim passages, not LLM prose yet)
-curl -s -X POST http://localhost:8000/api/rag/ask \
-  -H "X-Teacher-API-Key: $TEACHER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"query":"What algorithm does OSPF use to compute shortest paths?","top_k":3}' \
-  | python -m json.tool
-```
-
-A relevant result includes a citation such as:
-
-```text
-[Source: Computer_Networks_Chapter.pdf, Page 3, Section: 2.3 Link State Routing]
-```
-
-An unrelated question returns `"sufficient_evidence": false`, `"answer": null`,
-and no citations. It never fills the response with invented evidence.
-
-### Docker
+### Docker Compose & n8n Setup
 
 ```bash
-cp .env.example .env
-docker compose up --build
+cp .env.example .env   # populate GOOGLE_API_KEY, TEACHER_API_KEY, N8N_SHARED_SECRET, IMAP_*
+docker compose up -d --build
 ```
 
-This starts the API on `:8000` and n8n on `:5678`. The Streamlit and A2A
-services are added to Compose in Phases 5 and 8.
+This starts `api` (`:8000`), `a2a-specialist` (`:9000`), and `n8n` (`:5678`) on the Compose bridge network (`A2A_SPECIALIST_URL=http://a2a-specialist:9000`, `N8N_WEBHOOK_URL=http://n8n:5678/webhook/eduagent-delivery`).
+
+To configure **n8n** (`http://localhost:5678`):
+1. Import [`n8n/workflows/eduagent_approved_content_delivery.json`](n8n/workflows/eduagent_approved_content_delivery.json).
+2. Create an **HTTP Header Auth** credential (`Header Auth account`) with Header Name `X-N8N-Secret` and Header Value matching `.env` `N8N_SHARED_SECRET`.
+3. Create an **SMTP** credential (`SMTP account`) for Gmail (`smtp.gmail.com`, port `587`/`465`, App Password).
+4. **Publish / Activate** the workflow so the production webhook `/webhook/eduagent-delivery` is active.
+5. **Important:** Ensure `IMAP_USERNAME` & `IMAP_PASSWORD` in `.env` belong to the **same mailbox** as `EMAIL_TEST_INBOX` so `POST /api/automation/verify-receipt` inspects the recipient's actual inbox rather than a sender's outbound Sent folder.
 
 ---
 
@@ -497,45 +493,32 @@ services are added to Compose in Phases 5 and 8.
 
 ```bash
 make test          # unit tests only (no credentials, fast)
-make test-all      # full suite as it grows
-.venv/bin/python -m ruff check app tests scripts
+.venv/bin/python -m pytest -q
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
 ```
 
-Phase 2 result (offline, no API key configured):
+Latest verified regression run (offline unit/integration + separate-process A2A):
 
 ```text
-94 passed, 3 skipped
+167 passed, 4 skipped
 ```
 
-The three skipped tests are the credential-gated live Gemini tests in
-`tests/integration/rag/test_live_gemini.py`. They are skipped because no
-`GOOGLE_API_KEY` is configured. **No live Gemini result is claimed.**
+The four skipped tests in the default offline run are the credential-gated live
+Gemini tests (`tests/integration/rag/test_live_gemini.py` and
+`tests/integration/agents/test_live_agents.py`), which pass when `.env`
+credentials (`GOOGLE_API_KEY`) are loaded into the environment (`test_live_gemini.py`: 3/3 passed).
 
-Covered offline:
+Covered by the suite:
 
-- PDF extraction, page-number preservation, PDF metadata,
-- empty and image-only page detection,
-- encrypted, malformed, empty, non-PDF, and oversized upload rejection,
-- page-bounded and section-aligned chunking, stable chunk IDs,
-- configurable chunk size/overlap,
-- SHA-256 duplicate detection and failed-ingestion retry,
-- Gemini provider request shaping, batching, dimension checks, and error paths
-  using a fake client (not a live API call),
-- persistent Chroma storage, metadata filters, idempotent upsert, stale cleanup,
-  document deletion, and document isolation,
-- relevant-question retrieval with exact page/section citations,
-- multi-page retrieval with multiple citations,
-- insufficient-evidence detection with no invented citations,
-- document API authentication and validation,
-- RAG API authentication, request validation, and 404 handling,
-- citation formatting, deduplication, and chunk traceability,
-- all Phase 1 health, auth, config, and error tests.
-
-Run the live Gemini test only when a real key exists:
-
-```bash
-GOOGLE_API_KEY=... .venv/bin/python -m pytest tests/integration/rag -m live -v
-```
+- PDF ingestion, page-number preservation, empty/image-only/encrypted rejection, SHA-256 deduplication,
+- page-bounded chunking, ChromaDB vector persistence, citations, insufficient-evidence thresholds,
+- CrewAI 3-agent orchestration, Pydantic structured outputs, accuracy review,
+- LangGraph `StateGraph`, SQLite checkpointing, conditional routing, bounded revision loops,
+- A2A Question Verification Specialist separate-process HTTP discovery, JSON-RPC, and contradiction escalation,
+- Human-in-the-Loop teacher approval (`interrupt()` / `Command(resume=...)`), `APPROVE` / `REJECT` / `REQUEST_REVISION`,
+- n8n webhook authentication, idempotency, approved-content authorization gates, callback state transitions,
+- MIME-aware Gmail IMAP verification (matched token, not found, delayed appearance, recipient mismatch, outbound Sent-copy rejection, missing token, auth/connection failure).
 
 ---
 
@@ -609,22 +592,20 @@ git grep -nE "(AIza[0-9A-Za-z_-]{20,}|app_password|BEGIN PRIVATE KEY)"
 
 ## 16. Limitations (current)
 
-- Phase 2 is complete; CrewAI agents, LangGraph orchestration, A2A, approval,
-  n8n, email, and the Streamlit UI are not available yet.
-- Live Gemini embedding and semantic-retrieval verification is pending because
-  no `GOOGLE_API_KEY` is configured here. Offline tests use a deterministic
-  test-only embedder; the application itself never falls back to it.
-- `POST /api/rag/ask` returns verbatim grounded extracts, not LLM-synthesized
-  prose. Synthesis and structured study material arrive with Phase 3 agents.
+- Phases 1–7 are implemented; the Phase 8 Streamlit UI is not yet built.
+- **Live IMAP Recipient Verification Constraint:** Independent IMAP receipt
+  verification requires `IMAP_USERNAME` and `IMAP_PASSWORD` for the **recipient**
+  mailbox (`EMAIL_TEST_INBOX`). If `IMAP_USERNAME` monitors a separate sender
+  account, `verify_inbox_receipt` intentionally refuses to treat an outbound Sent
+  Mail copy as proof of recipient inbox delivery (`verified=false`).
 - Scanned/image-only PDFs are detected and reported, but OCR is not implemented.
-- The default relevance threshold (`0.25`) may need calibration once real Gemini
-  similarity scores are observed; it is configurable per request.
+- The default relevance threshold (`0.25`) is conservative for `gemini-embedding-001`
+  cosine scores; per-request `min_score` can be tuned (`0.60+`) when stricter
+  insufficient-evidence cutoffs are desired.
 - SQLite is used for local/academic deployment; it is not intended for
   high-concurrency production use.
-- Gemini model availability, quotas, and SDK behavior can change; models are
-  configurable via environment variables.
-- Email verification depends on IMAP access to the test inbox; Gmail requires
-  an App Password and IMAP enabled.
+- Gemini model availability, free-tier RPD quotas, and SDK behavior can change;
+  models are configurable via `GEMINI_MODEL` in `.env`.
 
 ---
 

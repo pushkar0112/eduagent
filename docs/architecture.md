@@ -1,9 +1,9 @@
 # EduAgent architecture
 
-> Status: **Phases 1-6 are implemented.** PDF ingestion, chunking, persistent ChromaDB,
-> 3 CrewAI agents, LangGraph StateGraph, A2A Question Verification Specialist, and
-> Human-in-the-Loop teacher approval interrupt/resume are operational. Components marked *planned*
-> are added in Phases 7-10.
+> Status: **Phases 1–7 are implemented.** PDF ingestion, chunking, persistent ChromaDB,
+> 3 CrewAI agents, LangGraph StateGraph, A2A Question Verification Specialist,
+> Human-in-the-Loop teacher approval interrupt/resume, n8n delivery automation,
+> Gmail SMTP delivery, and Gmail IMAP receipt verification are implemented. Phase 8 (Streamlit UI) follows next.
 
 ## Target system
 
@@ -13,47 +13,49 @@ flowchart TB
         ST["Streamlit Dashboard<br/>(upload, notes, quiz, agents,<br/>A2A logs, approval, monitoring)"]
     end
 
-    subgraph Automation["Automation"]
-        N8N["n8n Workflow<br/>webhook -> validate -> trigger<br/>-> track -> approval gate -> email -> record"]
+    subgraph Automation["Automation (n8n, port 5678)"]
+        N8N["n8n Workflow<br/>headerAuth webhook -> validate -> callbacks<br/>-> fetch approved -> format HTML -> SMTP<br/>-> bounded poll verify-receipt -> callback"]
     end
 
     subgraph Backend["FastAPI backend (port 8000)"]
-        API["REST API<br/>documents / generate / requests /<br/>approvals / resume / n8n trigger"]
-        AUTH["Teacher API-key authorization"]
+        API["REST API<br/>documents / rag / generation /<br/>approvals / automation"]
+        AUTH["Teacher API-key & X-N8N-Secret auth"]
         LG["LangGraph Orchestrator<br/>typed shared state + conditional edges<br/>+ bounded revision loop + checkpointer<br/>+ interrupt() & Command(resume=...)"]
         CREW["CrewAI Crew<br/>Content Analyst -> Quiz Creator -> Accuracy Reviewer"]
         RAG["RAG pipeline<br/>PyMuPDF -> chunking -> Gemini embeddings<br/>-> ChromaDB -> cited retrieval"]
-        DB[("SQLite + SQLAlchemy<br/>requests, agents, passages,<br/>questions, reviews, conflicts,<br/>approvals, emails")]
+        EMAIL["EmailService<br/>MIME-aware IMAP verification"]
+        DB[("SQLite + SQLAlchemy<br/>documents, requests, agents,<br/>approvals, executions, deliveries")]
         CKPT[("LangGraph checkpoints")]
     end
 
     subgraph Specialist["A2A specialist (separate process, port 9000)"]
-        A2AS["Question Verification Specialist<br/>official A2A SDK server<br/>agent card + tasks"]
+        A2AS["Question Verification Specialist<br/>official A2A SDK server<br/>agent card + JSON-RPC tasks"]
     end
 
     subgraph External["External services"]
-        GEM["Gemini API<br/>gemini-2.5-flash + gemini-embedding-001"]
+        GEM["Gemini API<br/>gemini-3.5-flash-lite + gemini-embedding-001"]
         SMTP["Gmail SMTP<br/>approved material"]
-        IMAP["Gmail IMAP<br/>receipt verification"]
+        IMAP["Gmail IMAP<br/>recipient receipt verification"]
         CHROMA[("ChromaDB<br/>persistent vector store")]
     end
 
     ST --> API
-    N8N --> API
+    API -->|POST /webhook/eduagent-delivery| N8N
+    N8N -->|X-N8N-Secret| API
     API --> AUTH
     API --> LG
+    API --> EMAIL
     LG --> CREW
     LG --> RAG
     CREW --> GEM
     RAG --> GEM
     RAG --> CHROMA
-    LG <-->|"A2A protocol"| A2AS
+    LG <-->|"A2A JSON-RPC"| A2AS
     LG --> DB
     LG --> CKPT
-    A2AS --> GEM
     N8N --> SMTP
     SMTP --> IMAP
-    LG --> SMTP
+    EMAIL --> IMAP
 ```
 
 ## LangGraph workflow with Human-in-the-Loop Interrupt
@@ -83,19 +85,19 @@ stateDiagram-v2
 
 `TeacherApproval` is implemented with LangGraph `interrupt()` and a persistent
 checkpointer, so approval survives process restarts and is resumed explicitly
-via `POST /api/requests/{request_id}/resume`.
+via `POST /api/approvals/{approval_id}/decision`.
 
 ## Phase status
 
 | Component | Phase | Status |
 |---|---|---|
-| Python 3.11 env, config, logging, SQLite base, FastAPI health, auth | 1 | Implemented |
-| PDF ingestion, chunking, Gemini embeddings, Chroma retrieval, citations | 2 | Planned |
-| CrewAI agents and collaboration | 3 | Planned |
-| LangGraph state, conditional routing, revision loop, checkpointer | 4 | Planned |
-| A2A specialist server/client (separate process) | 5 | Planned |
-| Conflict scenarios, human approval interrupt/resume | 6 | Planned |
-| n8n workflow, real email + IMAP receipt verification | 7 | Planned |
+| Python 3.11 env, config, logging, SQLite base, FastAPI health, auth | 1 | **Implemented** |
+| PDF ingestion, chunking, Gemini embeddings, Chroma retrieval, citations | 2 | **Implemented** |
+| CrewAI agents and collaboration | 3 | **Implemented** |
+| LangGraph state, conditional routing, revision loop, checkpointer | 4 | **Implemented** |
+| A2A specialist server/client (separate process) | 5 | **Implemented** |
+| Conflict scenarios, human approval interrupt/resume | 6 | **Implemented** |
+| n8n workflow, Gmail SMTP delivery + IMAP receipt verification | 7 | **Implemented** |
 | Streamlit dashboard | 8 | Planned |
 | Integration tests + evidence collection | 9 | Planned |
 | Documentation, architecture diagram, GitHub submission | 10 | Planned |

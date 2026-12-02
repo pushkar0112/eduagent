@@ -279,7 +279,7 @@ class AutomationService:
             )
             self.session.add(delivery)
 
-        elif payload.event_type == AutomationCallbackEventType.RECEIPT_VERIFIED:
+        if payload.event_type == AutomationCallbackEventType.RECEIPT_VERIFIED:
             execution.status = AutomationStatus.RECEIPT_VERIFIED.value
             execution.completed_at = now
 
@@ -293,6 +293,8 @@ class AutomationService:
             if delivery:
                 delivery.delivery_status = DeliveryStatus.RECEIPT_VERIFIED.value
                 delivery.received_at = now
+                if payload.message_id:
+                    delivery.message_id = payload.message_id
                 delivery.verification_method = payload.verification_method or "IMAP_SEARCH"
                 delivery.verification_details = payload.verification_details or {}
 
@@ -311,6 +313,10 @@ class AutomationService:
         timeout_seconds: int = 5,
     ) -> dict[str, Any]:
         """Search the mailbox for correlation token and recipient, verifying true receipt."""
+        clean_token = (correlation_token or "").strip()
+        if not clean_token:
+            raise ValueError("Correlation token is required for receipt verification.")
+
         execution = self.session.get(AutomationExecution, execution_id)
         if not execution:
             raise ValueError(f"Automation execution '{execution_id}' not found.")
@@ -319,7 +325,7 @@ class AutomationService:
 
         # Call real email service IMAP search
         res = self.email_service.verify_inbox_receipt(
-            correlation_token=correlation_token,
+            correlation_token=clean_token,
             expected_recipient=recipient,
             timeout_seconds=timeout_seconds,
         )
