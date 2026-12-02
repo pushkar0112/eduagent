@@ -119,7 +119,7 @@ def test_auth_session_boundary_and_tracking(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr("frontend.auth.st", fake_st)
     init_session_state()
 
-    assert get_role() == "Teacher"
+    assert get_role() == "Student"
     assert not is_teacher_authenticated()
 
     # Empty key rejected cleanly
@@ -142,6 +142,7 @@ def test_auth_session_boundary_and_tracking(monkeypatch: pytest.MonkeyPatch) -> 
     assert not ok_bad
     assert "Unauthorized" in msg_bad
 
+    fake_st.session_state["user_role"] = "Teacher"
     ok_good, _ = authenticate_teacher("secret-teacher")
     assert ok_good
     assert is_teacher_authenticated()

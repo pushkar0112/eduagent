@@ -14,7 +14,7 @@ UserRole = Literal["Teacher", "Student"]
 def init_session_state() -> None:
     """Initialize required Streamlit session state keys safely."""
     defaults: dict[str, object] = {
-        "user_role": "Teacher",
+        "user_role": "Student",
         "teacher_authenticated": False,
         "teacher_name": None,
         "teacher_api_key": None,
@@ -28,7 +28,7 @@ def init_session_state() -> None:
 
 def get_role() -> UserRole:
     init_session_state()
-    role = st.session_state.get("user_role", "Teacher")
+    role = st.session_state.get("user_role", "Student")
     return "Student" if role == "Student" else "Teacher"
 
 

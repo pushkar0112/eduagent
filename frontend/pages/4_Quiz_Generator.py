@@ -52,10 +52,14 @@ with col_config:
     with st.container(border=True):
         st.markdown("**Assessment Configuration**")
         if not teacher_authed:
-            st.caption(
-                "Sign in as Teacher in the sidebar to trigger `POST /api/generation/run`, "
-                "or load an existing Request ID below."
-            )
+            if get_role() == "Student":
+                st.caption(
+                    "New quiz generation is available to verified teachers. Students can load an existing Request ID below."
+                )
+            else:
+                st.caption(
+                    "Verify your Teacher API Key in the sidebar to generate a new quiz, or load an existing Request ID below."
+                )
 
         docs: list[dict] = []
         if teacher_authed:

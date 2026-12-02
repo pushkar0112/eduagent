@@ -213,6 +213,14 @@ section[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page
   line-height: 1.4;
 }
 
+.edu-section-heading {
+  margin: 0.55rem 0 0.25rem;
+  color: var(--edu-text);
+  font-size: 1.02rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
 .edu-topbar-meta {
   display: flex;
   align-items: center;
