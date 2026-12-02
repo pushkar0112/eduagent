@@ -318,13 +318,27 @@ def test_study_materials_quiz_generator_take_quiz_and_workflow_monitor(
     assert not at_tq.exception
     assert at_tq.session_state["tq_idx"] == 1
 
-    # 7_Workflow_Monitor: inspect workflow + agents
+    # 7_Workflow_Monitor: inspect workflow + agents + 10 pipeline stages
     at_wm = AppTest.from_file(str(FRONTEND_DIR / "pages/7_Workflow_Monitor.py"), default_timeout=15)
     at_wm.run()
     at_wm.text_input(key="wm_request_id_input").set_value("req-uuid-0001").run()
     at_wm.button(key="wm_inspect_btn").click().run()
     assert not at_wm.exception
     assert at_wm.session_state["wm_data"]["workflow"]["workflow_status"] == "waiting_for_approval"
+    rendered_md = "\n".join(m.value for m in at_wm.markdown)
+    for stage in (
+        "RAG Retrieval",
+        "Content Analyst",
+        "Assessment Designer",
+        "Accuracy Reviewer",
+        "LangGraph Routing",
+        "A2A Verification",
+        "Teacher Approval",
+        "n8n Automation",
+        "Email Delivery",
+        "IMAP Receipt Verification",
+    ):
+        assert stage in rendered_md
 
 
 def test_take_quiz_answers_and_score_calculation(monkeypatch: pytest.MonkeyPatch) -> None:

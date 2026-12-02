@@ -1,4 +1,4 @@
-"""Reusable renderers for study notes, quiz questions, and accuracy reviews."""
+"""Reading workspace renderers for study notes, structured quizzes, and verification."""
 
 from __future__ import annotations
 
@@ -11,61 +11,139 @@ from frontend.components.citations import render_citations_list
 from frontend.components.status_badges import render_badge
 
 
+def extract_a2a_details(payload: dict[str, Any] | None) -> dict[str, Any]:
+    """Extract A2A specialist verification details from either accuracy_review or execution_history."""
+    if not payload:
+        return {}
+    acc = payload.get("accuracy_review") or {}
+    if isinstance(acc.get("specialist_verification"), dict):
+        return acc["specialist_verification"]
+
+    for entry in payload.get("execution_history") or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("agent_name") or "").lower()
+        task = str(entry.get("task_name") or "").lower()
+        if "specialist" in name or "a2a" in name or task == "specialist_verification":
+            out = entry.get("output_json") or {}
+            results = out.get("results") or []
+            first_res = results[0] if results and isinstance(results[0], dict) else {}
+            return {
+                "specialist_name": out.get("specialist_name")
+                or entry.get("agent_name")
+                or "A2A Specialist",
+                "verdict": out.get("overall_verdict") or first_res.get("verdict") or "SUPPORTED",
+                "status": entry.get("status") or "completed",
+                "confidence_score": first_res.get("confidence_score"),
+                "conflict_detected": bool(
+                    first_res.get("conflict_detected") or out.get("requires_escalation")
+                ),
+                "comments": out.get("summary") or entry.get("output_summary"),
+                "task_id": entry.get("task_name"),
+            }
+    return {}
+
+
 def render_study_notes(study_notes: dict[str, Any] | None) -> None:
-    """Render structured StudyNotes payload from backend."""
+    """Render StudyNotes across both live and schema-normalized payload formats."""
     if not study_notes:
         st.info("No study notes present in this generation payload.")
         return
 
-    chapter = study_notes.get("chapter_name") or "Study Notes"
-    difficulty = study_notes.get("difficulty_level") or "Standard"
+    chapter = study_notes.get("chapter_name") or study_notes.get("chapter_title") or "Study Notes"
+    difficulty = study_notes.get("difficulty_level") or "Medium"
+
     st.subheader(chapter)
     render_badge("info", f"Difficulty: {difficulty}")
 
-    summary = study_notes.get("summary")
+    summary = study_notes.get("summary") or study_notes.get("chapter_summary")
     if summary:
-        st.markdown("#### Summary")
-        st.write(summary)
+        st.markdown(
+            '<div class="edu-section-label">Executive Summary</div>', unsafe_allow_html=True
+        )
+        st.markdown(
+            f'<div class="edu-callout">{html.escape(str(summary))}</div>', unsafe_allow_html=True
+        )
+
+    key_terms = study_notes.get("key_terms") or []
+    if not key_terms and isinstance(study_notes.get("important_definitions"), dict):
+        key_terms = list(study_notes["important_definitions"].keys())
+    if key_terms:
+        st.markdown(
+            '<div class="edu-section-label">Important Concepts &amp; Terms</div>',
+            unsafe_allow_html=True,
+        )
+        chips_html = "".join(
+            f'<span class="edu-chip">{html.escape(str(t))}</span>' for t in key_terms
+        )
+        st.markdown(f"<div>{chips_html}</div>", unsafe_allow_html=True)
 
     objectives = study_notes.get("learning_objectives") or []
     if objectives:
-        st.markdown("#### Learning Objectives")
-        for obj in objectives:
-            text = obj.get("objective", "")
-            cites = obj.get("citations") or []
-            pages = ", ".join(
-                f"p.{c.get('page_number')}" for c in cites if c.get("page_number") is not None
+        st.markdown(
+            '<div class="edu-section-label">Learning Objectives</div>', unsafe_allow_html=True
+        )
+        rows_html: list[str] = []
+        for idx, obj in enumerate(objectives, start=1):
+            if isinstance(obj, str):
+                text = html.escape(obj)
+                pill = ""
+            else:
+                text = html.escape(str(obj.get("objective", "")))
+                tax = obj.get("taxonomy_level")
+                cites = obj.get("citations") or []
+                pages = ", ".join(
+                    f"p.{html.escape(str(c.get('page_number')))}"
+                    for c in cites
+                    if isinstance(c, dict) and c.get("page_number") is not None
+                )
+                pill_text = pages or (str(tax) if tax else "")
+                pill = (
+                    f' <span class="edu-page-pill">{html.escape(pill_text)}</span>'
+                    if pill_text
+                    else ""
+                )
+            rows_html.append(
+                f'<div class="edu-objective-row"><span class="edu-objective-num">{idx}</span>'
+                f"<span>{text}{pill}</span></div>"
             )
-            suffix = f" *({pages})*" if pages else ""
-            st.markdown(f"- {text}{suffix}")
+        st.markdown("".join(rows_html), unsafe_allow_html=True)
+
+    key_points = study_notes.get("key_points") or []
+    if key_points:
+        st.markdown('<div class="edu-section-label">Key Takeaways</div>', unsafe_allow_html=True)
+        for kp in key_points:
+            st.markdown(f"- {kp}")
 
     topics = study_notes.get("topic_explanations") or []
     if topics:
-        st.markdown("#### Topic Explanations")
+        st.markdown(
+            '<div class="edu-section-label">Detailed Topic Explanations</div>',
+            unsafe_allow_html=True,
+        )
         for idx, topic in enumerate(topics, start=1):
-            title = topic.get("topic_title") or f"Topic {idx}"
+            title = topic.get("topic_title") or topic.get("topic") or f"Topic {idx}"
             with st.expander(title, expanded=(idx == 1)):
                 st.write(topic.get("explanation", ""))
-                key_points = topic.get("key_points") or []
-                if key_points:
-                    st.markdown("**Key Points**")
-                    for kp in key_points:
-                        st.markdown(f"- {kp}")
-                render_citations_list(topic.get("citations"), title="Topic Citations")
-
-    key_terms = study_notes.get("key_terms") or []
-    if key_terms:
-        st.markdown("#### Key Terms")
-        st.write(", ".join(f"`{term}`" for term in key_terms))
+                points = topic.get("key_points") or topic.get("definitions") or []
+                if points:
+                    st.markdown("**Key Concepts & Definitions**")
+                    for pt in points:
+                        st.markdown(f"- {pt}")
+                examples = topic.get("examples") or []
+                if examples:
+                    st.markdown("**Examples**")
+                    for ex in examples:
+                        st.markdown(f"- {ex}")
+                render_citations_list(topic.get("citations"), title="Topic References")
 
     unsupported = study_notes.get("unsupported_topics") or []
     if unsupported:
-        st.warning("Topics not supported by uploaded textbook evidence: " + ", ".join(unsupported))
+        st.warning(
+            "Topics omitted due to insufficient textbook evidence: " + ", ".join(unsupported)
+        )
 
-    render_citations_list(
-        study_notes.get("citations"),
-        title="Overall Study Notes Citations",
-    )
+    render_citations_list(study_notes.get("citations"), title="Primary Chapter Citations")
 
 
 def render_mcq_card(
@@ -75,35 +153,41 @@ def render_mcq_card(
     show_answers: bool = False,
     show_citations: bool = True,
 ) -> None:
-    """Render a single QuizQuestion (MCQ or descriptive) in inspection mode."""
+    """Render a QuizQuestion supporting both identifier and label option schemas."""
     q_type = (question.get("question_type") or "mcq").upper()
     diff = question.get("difficulty") or "Medium"
     q_text = question.get("question_text") or ""
 
-    st.markdown(
-        f"""
-        <div class="edu-question-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
-            <span style="font-weight:700;color:#4F46E5;">Question {index} ({html.escape(q_type)})</span>
-            <span style="font-size:0.78rem;color:#64748B;">Difficulty: {html.escape(str(diff))}</span>
-          </div>
-          <div style="font-size:0.98rem;font-weight:500;color:#0F172A;">{html.escape(q_text)}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    stem = (
+        '<div class="edu-question-stem">'
+        '<div class="edu-q-head">'
+        f'<span class="edu-q-num">Question {index} &middot; {html.escape(q_type)}</span>'
+        f'<span class="edu-badge edu-badge-neutral">{html.escape(str(diff))}</span>'
+        "</div>"
+        f'<div style="font-size:0.95rem;font-weight:500;color:#0F172A;line-height:1.45;">{html.escape(q_text)}</div>'
+        "</div>"
     )
+    st.markdown(stem, unsafe_allow_html=True)
 
     options = question.get("options") or []
+    correct_ans = question.get("correct_answer")
     if options:
+        tiles: list[str] = []
         for opt in options:
-            label = opt.get("label", "")
-            text = opt.get("text", "")
-            is_correct = label == question.get("correct_answer")
-            prefix = "✓ " if (show_answers and is_correct) else ""
-            st.markdown(f"- **{prefix}{label}.** {text}")
+            label = str(opt.get("identifier") or opt.get("label") or "")
+            text = str(opt.get("text", ""))
+            is_correct = show_answers and label == correct_ans
+            css_cls = "edu-option-row edu-option-correct" if is_correct else "edu-option-row"
+            mark = " (Correct)" if is_correct else ""
+            tiles.append(
+                f'<div class="{css_cls}"><strong>{html.escape(label)}.</strong> '
+                f"{html.escape(text)}{html.escape(mark)}</div>"
+            )
+        st.markdown("".join(tiles), unsafe_allow_html=True)
 
     if show_answers:
-        st.success(f"**Correct / Model Answer:** {question.get('correct_answer', '')}")
+        if not options:
+            st.success(f"**Model Answer:** {correct_ans or ''}")
         explanation = question.get("explanation")
         if explanation:
             st.info(f"**Explanation:** {explanation}")
@@ -112,43 +196,65 @@ def render_mcq_card(
         render_citations_list(question.get("citations"), title="Question Citations")
 
 
-def render_quiz_review_summary(accuracy_review: dict[str, Any] | None) -> None:
-    """Render AccuracyReview and A2A specialist verification details."""
+def render_quiz_review_summary(
+    accuracy_review: dict[str, Any] | None,
+    *,
+    a2a_override: dict[str, Any] | None = None,
+) -> None:
+    """Render AccuracyReview and A2A specialist verification details cleanly."""
     if not accuracy_review:
         st.caption("No accuracy review record attached.")
         return
 
     verdict = accuracy_review.get("overall_verdict") or "UNKNOWN"
+    a2a = a2a_override or accuracy_review.get("specialist_verification") or {}
+
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        st.markdown("**Overall Verdict**")
+        st.caption("Accuracy Verdict")
         render_badge(verdict)
     with col2:
-        st.metric(
-            "Grounded Citations", "Yes" if accuracy_review.get("citations_grounded") else "No"
-        )
+        if "notes_accuracy_score" in accuracy_review:
+            st.metric(
+                "Notes / Quiz Accuracy",
+                f"{accuracy_review.get('notes_accuracy_score', 0):.0%} / {accuracy_review.get('quiz_accuracy_score', 0):.0%}",
+            )
+        else:
+            st.metric(
+                "Citations Grounded", "Yes" if accuracy_review.get("citations_grounded") else "No"
+            )
     with col3:
         st.metric("Unsupported Claims", len(accuracy_review.get("unsupported_claims") or []))
     with col4:
-        a2a = accuracy_review.get("specialist_verification") or {}
-        st.metric("A2A Specialist", a2a.get("status", "N/A"))
+        conf = a2a.get("confidence_score")
+        st.metric(
+            "A2A Confidence", f"{float(conf):.2f}" if conf is not None else a2a.get("status", "N/A")
+        )
 
     summary = accuracy_review.get("summary")
     if summary:
-        st.write(summary)
+        st.markdown(
+            f'<div class="edu-callout">{html.escape(str(summary))}</div>', unsafe_allow_html=True
+        )
 
-    a2a = accuracy_review.get("specialist_verification")
+    q_reviews = accuracy_review.get("question_reviews") or []
+    if q_reviews:
+        with st.expander(f"Per-Question Reviewer Audit ({len(q_reviews)})", expanded=False):
+            for qr in q_reviews:
+                st.markdown(
+                    f"- **{qr.get('question_id')}** (`{qr.get('verdict')}`): {qr.get('feedback', '')}"
+                )
+
     if a2a:
-        with st.expander("A2A External Specialist Verification Details", expanded=False):
+        with st.expander("External A2A Specialist Verification", expanded=False):
             c1, c2, c3 = st.columns(3)
             c1.write(f"**Specialist:** {a2a.get('specialist_name', 'Unknown')}")
             c2.write(f"**Verdict:** {a2a.get('verdict', 'Unknown')}")
-            conf = a2a.get("confidence_score")
-            c3.write(f"**Confidence:** {f'{float(conf):.2f}' if conf is not None else 'N/A'}")
+            c3.write(f"**Status:** {a2a.get('status', 'N/A')}")
 
             if a2a.get("conflict_detected"):
                 st.warning(
-                    f"Conflict detected with local reviewer: {a2a.get('conflict_reason') or 'See comments'}"
+                    f"Conflict detected with local reviewer: {a2a.get('conflict_reason') or 'Inspect reviewer notes'}"
                 )
             if a2a.get("task_id"):
                 st.caption(f"A2A Task ID: `{a2a.get('task_id')}`")

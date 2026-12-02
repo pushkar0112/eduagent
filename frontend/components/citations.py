@@ -1,59 +1,95 @@
-"""Source citation and retrieved evidence rendering helpers."""
+"""Source citation cards and retrieved evidence passage renderers."""
 
 from __future__ import annotations
 
 import html
+import re
 from typing import Any
 
 import streamlit as st
 
+_STRING_CITE_RE = re.compile(
+    r"^\[?\s*Source:\s*(?P<doc>[^,\]]+?)(?:,\s*Page\s*(?P<page>\d+))?(?:,\s*Section:\s*(?P<sec>[^\]]+?))?\s*\]?$",
+    re.IGNORECASE,
+)
+
+
+def parse_citation_entry(cite: Any) -> dict[str, Any]:
+    """Normalize dict or string citations into a uniform mapping."""
+    if isinstance(cite, dict):
+        return {
+            "document_name": cite.get("document_name") or cite.get("document_id") or "Document",
+            "page_number": cite.get("page_number"),
+            "section_heading": cite.get("section_heading") or cite.get("section_title"),
+            "excerpt": cite.get("excerpt") or cite.get("text") or "",
+        }
+    raw = str(cite or "").strip()
+    match = _STRING_CITE_RE.match(raw)
+    if match:
+        return {
+            "document_name": (match.group("doc") or "Document").strip(),
+            "page_number": match.group("page"),
+            "section_heading": (match.group("sec") or "").strip() or None,
+            "excerpt": "",
+        }
+    return {
+        "document_name": "Source Reference",
+        "page_number": None,
+        "section_heading": None,
+        "excerpt": raw,
+    }
+
 
 def render_citations_list(
-    citations: list[dict[str, Any]] | None,
+    citations: list[Any] | None,
     *,
     title: str = "Source Citations",
-    empty_message: str = "No citations recorded for this item.",
+    empty_message: str = "No citations attached.",
 ) -> None:
-    """Render normalized backend citation entries (both agent dicts and RAG CitationResponse)."""
+    """Render visually distinct, traceable textbook citation cards."""
     if not citations:
         st.caption(empty_message)
         return
 
-    st.markdown(f"**{title}**")
-    for idx, cite in enumerate(citations, start=1):
-        if isinstance(cite, str):
-            safe_text = html.escape(cite)
-            st.markdown(
-                f'<div class="edu-citation-item"><strong>[{idx}]</strong> {safe_text}</div>',
-                unsafe_allow_html=True,
-            )
-            continue
+    st.markdown(
+        f'<div class="edu-section-label">{html.escape(title)}</div>', unsafe_allow_html=True
+    )
+    for idx, raw_cite in enumerate(citations, start=1):
+        cite = parse_citation_entry(raw_cite)
+        doc_name = cite["document_name"]
+        page_num = cite["page_number"]
+        section = cite["section_heading"]
+        excerpt = cite["excerpt"]
 
-        doc_name = cite.get("document_name") or cite.get("document_id") or "Document"
-        page_num = cite.get("page_number")
-        section = cite.get("section_heading") or cite.get("section_title")
-        excerpt = cite.get("excerpt") or cite.get("text") or ""
-
-        meta_parts = [f"<strong>[{idx}] {html.escape(str(doc_name))}</strong>"]
-        if page_num is not None:
-            meta_parts.append(f"Page {html.escape(str(page_num))}")
-        if section:
-            meta_parts.append(html.escape(str(section)))
-        header = " &middot; ".join(meta_parts)
-
+        page_pill = (
+            f'<span class="edu-page-pill">Page {html.escape(str(page_num))}</span>'
+            if page_num is not None
+            else ""
+        )
+        section_html = (
+            f'<span style="font-weight:500;color:#64748B;">&middot; {html.escape(str(section))}</span>'
+            if section
+            else ""
+        )
         excerpt_html = (
-            f'<div style="color:#475569;margin-top:0.25rem;font-size:0.82rem;">{html.escape(str(excerpt))}</div>'
+            f'<div class="edu-citation-excerpt">{html.escape(str(excerpt))}</div>'
             if excerpt
             else ""
         )
-        st.markdown(
-            f'<div class="edu-citation-item">{header}{excerpt_html}</div>',
-            unsafe_allow_html=True,
+        card = (
+            '<div class="edu-citation-card">'
+            '<div class="edu-citation-meta">'
+            f"<span>[{idx}] {html.escape(str(doc_name))} {section_html}</span>"
+            f"{page_pill}"
+            "</div>"
+            f"{excerpt_html}"
+            "</div>"
         )
+        st.markdown(card, unsafe_allow_html=True)
 
 
 def render_evidence_passages(passages: list[dict[str, Any]] | None) -> None:
-    """Render raw RAG retrieved passages with similarity score and page number."""
+    """Render retrieved RAG passages cleanly with similarity and page tags."""
     if not passages:
         st.info("No retrieved passages returned for this query.")
         return
@@ -63,8 +99,8 @@ def render_evidence_passages(passages: list[dict[str, Any]] | None) -> None:
         page = passage.get("page_number", "?")
         score = passage.get("similarity_score")
         section = passage.get("section_title") or ""
-        score_str = f" | Similarity: {float(score):.2f}" if score is not None else ""
-        label = f"[{idx}] {doc_name} — Page {page}{score_str}"
+        score_str = f" · Score {float(score):.2f}" if score is not None else ""
+        label = f"[{idx}] {doc_name} · Page {page}{score_str}"
         if section:
             label += f" ({section})"
         with st.expander(label, expanded=(idx == 1)):

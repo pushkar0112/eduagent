@@ -1,15 +1,14 @@
-"""Page 6: Human-in-the-Loop Teacher Approval Workspace."""
+"""Page 6: Human-in-the-Loop Teacher Approval Review Workspace."""
 
 from __future__ import annotations
 
+import contextlib
 import sys
 from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
-
-import contextlib
 
 import streamlit as st
 
@@ -18,24 +17,26 @@ from frontend.auth import get_api_client
 from frontend.components import (
     inject_global_styles,
     render_auth_banner,
-    render_badge,
+    render_citations_list,
     render_empty_state,
     render_mcq_card,
     render_page_header,
     render_quiz_review_summary,
     render_sidebar,
+    render_stat_row,
     render_study_notes,
 )
 
-st.set_page_config(page_title="Teacher Approvals — EduAgent", page_icon="✅", layout="wide")
+st.set_page_config(
+    page_title="Teacher Approvals — EduAgent", page_icon=":material/verified:", layout="wide"
+)
 inject_global_styles()
 render_sidebar()
 
 render_page_header(
     title="Teacher Approval Queue",
-    subtitle="Inspect grounded study notes, quiz items, citations, and A2A specialist verification before approving, requesting revisions, or rejecting.",
-    badge_status="teacher",
-    badge_label="HITL Gate",
+    subtitle="Audit AI-generated notes, quiz items, citations, and A2A specialist verdicts before releasing course materials.",
+    breadcrumb="Teacher Studio",
 )
 
 if not render_auth_banner(require_teacher=True):
@@ -55,18 +56,18 @@ except Exception as exc:
 if not pending:
     render_empty_state(
         "Approval Queue Empty",
-        "No requests are currently waiting at the LangGraph human_approval interrupt.",
+        "No requests are waiting at the LangGraph human_approval interrupt.",
     )
     st.stop()
 
 options = {
-    f"{item.get('chapter_name', 'Untitled')} — {str(item.get('request_id'))[:8]} (Rev {item.get('revision_count', 0)})": item[
+    f"{item.get('chapter_name', 'Untitled')} · {str(item.get('request_id'))[:8]} (Rev {item.get('revision_count', 0)})": item[
         "request_id"
     ]
     for item in pending
 }
 selected_label = st.selectbox(
-    f"Pending Approvals ({len(pending)})",
+    f"Pending Approval Queue ({len(pending)} awaiting decision)",
     options=list(options.keys()),
     key="ta_pending_select",
 )
@@ -88,16 +89,16 @@ with contextlib.suppress(Exception):
 
 @st.dialog("Confirm Teacher Decision")
 def _confirm_decision_dialog(target_id: str, decision: str, comments: str) -> None:
-    st.write(f"You are about to submit **{decision}** for Request ID `{target_id}`.")
+    st.write(f"Submit **{decision}** for Request ID `{target_id}`?")
     if decision == "APPROVE":
         st.warning(
-            "Approving resumes the LangGraph workflow to COMPLETED and may trigger configured n8n delivery automation."
+            "Approving resumes LangGraph to COMPLETED and may trigger configured n8n email delivery."
         )
     else:
-        st.info(f"Recorded teacher feedback: {comments}")
+        st.info(f"Teacher feedback: {comments}")
 
     c1, c2 = st.columns(2)
-    if c1.button("Confirm & Submit", type="primary", use_container_width=True):
+    if c1.button("Confirm & Submit", type="primary", width="stretch"):
         st.session_state["ta_submitting"] = True
         try:
             res = client.submit_approval_decision(
@@ -107,7 +108,7 @@ def _confirm_decision_dialog(target_id: str, decision: str, comments: str) -> No
             )
             st.session_state["ta_last_decision_msg"] = (
                 f"Submitted `{res.get('decision')}` for `{res.get('request_id')}` -> "
-                f"New workflow status: `{res.get('workflow_status')}`"
+                f"Workflow status: `{res.get('workflow_status')}`"
             )
         except APIError as exc:
             st.session_state["ta_last_decision_err"] = (
@@ -116,7 +117,7 @@ def _confirm_decision_dialog(target_id: str, decision: str, comments: str) -> No
         finally:
             st.session_state["ta_submitting"] = False
             st.rerun()
-    if c2.button("Cancel", use_container_width=True):
+    if c2.button("Cancel", width="stretch"):
         st.rerun()
 
 
@@ -125,18 +126,51 @@ if st.session_state.get("ta_last_decision_msg"):
 if st.session_state.get("ta_last_decision_err"):
     st.error(st.session_state.pop("ta_last_decision_err"))
 
-col_m1, col_m2, col_m3, col_m4 = st.columns(4)
-col_m1.metric("Document", details.get("document_name") or "N/A")
-col_m2.metric(
-    "Revisions", f"{details.get('revision_count', 0)} / {details.get('maximum_revisions', 2)}"
+render_stat_row(
+    [
+        (
+            "Source Document",
+            details.get("document_name") or "Unknown",
+            f"ID: {str(approval_id)[:12]}",
+            "documents",
+        ),
+        (
+            "Revision Cycle",
+            f"{details.get('revision_count', 0)} / {details.get('maximum_revisions', 2)}",
+            "Bounded self-correction count",
+            "activity",
+        ),
+        (
+            "Local Reviewer",
+            details.get("reviewer_verdict") or "N/A",
+            "Accuracy Reviewer verdict",
+            "shield",
+        ),
+        (
+            "Workflow Gate",
+            str(details.get("workflow_status") or "pending").replace("_", " ").title(),
+            "LangGraph state",
+            "approval",
+        ),
+    ]
 )
-col_m3.metric("Reviewer Verdict", details.get("reviewer_verdict") or "N/A")
-with col_m4:
-    st.write("Workflow Status")
-    render_badge(details.get("workflow_status"))
 
-tab_notes, tab_quiz, tab_verify, tab_history = st.tabs(
-    ["Study Notes", "Quiz Questions", "Verification & A2A", "History & Automation"]
+acc = details.get("accuracy_review") or {}
+a2a = acc.get("specialist_verification") or {}
+if a2a.get("conflict_detected"):
+    st.warning(
+        f"**A2A Specialist Conflict Detected:** {a2a.get('conflict_reason') or 'Local reviewer and external specialist disagreed; verify evidence carefully.'}"
+    )
+
+st.markdown('<div style="height:0.35rem;"></div>', unsafe_allow_html=True)
+
+tab_notes, tab_quiz, tab_citations, tab_history = st.tabs(
+    [
+        "Study Material",
+        "Quiz Preview",
+        "Citations & A2A Verification",
+        "Revision History & Automation",
+    ]
 )
 
 with tab_notes:
@@ -146,62 +180,58 @@ with tab_quiz:
     quiz = details.get("quiz_generation") or {}
     questions = quiz.get("questions") or []
     if not questions:
-        st.info("No quiz questions found.")
+        st.info("No quiz questions attached to this approval request.")
     else:
         for i, q in enumerate(questions, start=1):
             render_mcq_card(q, i, show_answers=True, show_citations=True)
 
-with tab_verify:
-    render_quiz_review_summary(details.get("accuracy_review"))
+with tab_citations:
+    render_quiz_review_summary(acc)
+    notes = details.get("study_notes") or {}
+    render_citations_list(notes.get("citations"), title="Chapter Source Citations")
     errors = details.get("errors") or []
     if errors:
-        st.error("Recorded Workflow Errors:")
+        st.error("Workflow Errors Recorded:")
         for err in errors:
             st.markdown(f"- {err}")
 
 with tab_history:
-    st.markdown("#### Approval History")
+    st.markdown("**Teacher Revision & Decision History**")
     if history:
-        st.dataframe(history, use_container_width=True, hide_index=True)
+        st.dataframe(history, width="stretch", hide_index=True)
     else:
         st.caption("No prior teacher decisions recorded for this request.")
 
-    st.markdown("#### Automation & Email Delivery Records")
+    st.markdown("**n8n Automation & Delivery Records**")
     if automation_runs:
-        st.dataframe(automation_runs, use_container_width=True, hide_index=True)
+        st.dataframe(automation_runs, width="stretch", hide_index=True)
     else:
-        st.caption("No automation delivery executions recorded.")
+        st.caption("No delivery runs executed for this request.")
 
-st.divider()
-st.markdown("### Submit Teacher Decision")
-teacher_comments = st.text_area(
-    "Teacher Review Comments",
-    placeholder="Optional for Approve; REQUIRED for Request Revision or Reject.",
-    key="ta_comments_input",
-)
+with st.container(border=True):
+    st.markdown("**Teacher Decision Dock**")
+    teacher_comments = st.text_area(
+        "Review Comments",
+        placeholder="Optional for Approve · Required for Request Revision or Reject.",
+        key="ta_comments_input",
+    )
 
-submitting = bool(st.session_state.get("ta_submitting", False))
-b1, b2, b3 = st.columns(3)
+    submitting = bool(st.session_state.get("ta_submitting", False))
+    b1, b2, b3 = st.columns(3)
 
-if b1.button(
-    "Approve Content",
-    type="primary",
-    use_container_width=True,
-    disabled=submitting,
-    key="ta_approve_btn",
-):
-    _confirm_decision_dialog(approval_id, "APPROVE", teacher_comments)
+    if b1.button(
+        "Approve", type="primary", width="stretch", disabled=submitting, key="ta_approve_btn"
+    ):
+        _confirm_decision_dialog(approval_id, "APPROVE", teacher_comments)
 
-if b2.button(
-    "Request Revision", use_container_width=True, disabled=submitting, key="ta_revise_btn"
-):
-    if not teacher_comments.strip():
-        st.error("Comments are required when requesting a revision.")
-    else:
-        _confirm_decision_dialog(approval_id, "REQUEST_REVISION", teacher_comments)
+    if b2.button("Request Revision", width="stretch", disabled=submitting, key="ta_revise_btn"):
+        if not teacher_comments.strip():
+            st.error("Comments are required when requesting a revision.")
+        else:
+            _confirm_decision_dialog(approval_id, "REQUEST_REVISION", teacher_comments)
 
-if b3.button("Reject Content", use_container_width=True, disabled=submitting, key="ta_reject_btn"):
-    if not teacher_comments.strip():
-        st.error("Comments are required when rejecting generated content.")
-    else:
-        _confirm_decision_dialog(approval_id, "REJECT", teacher_comments)
+    if b3.button("Reject", width="stretch", disabled=submitting, key="ta_reject_btn"):
+        if not teacher_comments.strip():
+            st.error("Comments are required when rejecting generated content.")
+        else:
+            _confirm_decision_dialog(approval_id, "REJECT", teacher_comments)

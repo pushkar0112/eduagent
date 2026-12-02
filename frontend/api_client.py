@@ -282,18 +282,32 @@ class EduAgentAPIClient:
         )
 
     def get_generation_result(self, request_id: str) -> dict[str, Any]:
-        return self._request(
-            "GET",
-            f"/api/generation/{request_id}/result",
-            include_teacher_key=False,
-        )
+        try:
+            return self._request(
+                "GET",
+                f"/api/generation/{request_id}/result",
+                include_teacher_key=False,
+            )
+        except APIError as exc:
+            if exc.status_code != 500:
+                raise
+            wf = self.get_workflow_state(request_id)
+            if "status" not in wf and "workflow_status" in wf:
+                wf["status"] = wf["workflow_status"]
+            return wf
 
     def get_generation_agents(self, request_id: str) -> list[dict[str, Any]]:
-        return self._request(
-            "GET",
-            f"/api/generation/{request_id}/agents",
-            include_teacher_key=False,
-        )
+        try:
+            return self._request(
+                "GET",
+                f"/api/generation/{request_id}/agents",
+                include_teacher_key=False,
+            )
+        except APIError as exc:
+            if exc.status_code != 500:
+                raise
+            wf = self.get_workflow_state(request_id)
+            return [item for item in (wf.get("execution_history") or []) if isinstance(item, dict)]
 
     def get_workflow_state(self, request_id: str) -> dict[str, Any]:
         return self._request(

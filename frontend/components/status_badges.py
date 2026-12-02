@@ -1,4 +1,4 @@
-"""Status badge formatting and rendering helpers."""
+"""Semantic status badges and pipeline state pills."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ _SUCCESS_STATUSES = {
     "ready",
     "ok",
     "healthy",
+    "configured",
     "verified",
     "receipt_verified",
     "delivered",
@@ -24,6 +25,7 @@ _SUCCESS_STATUSES = {
 
 _WARNING_STATUSES = {
     "waiting_for_approval",
+    "awaiting_approval",
     "pending",
     "revision_requested",
     "request_revision",
@@ -35,6 +37,7 @@ _WARNING_STATUSES = {
     "degraded",
     "queued",
     "not_verified",
+    "not_configured",
     "warning",
 }
 
@@ -62,8 +65,8 @@ _INFO_STATUSES = {
 
 
 def status_variant(status: str | None) -> str:
-    """Map a status string to a CSS badge variant name."""
-    normalized = (status or "").strip().lower()
+    """Map a status string to a semantic CSS badge variant name."""
+    normalized = (status or "").strip().lower().replace(" ", "_")
     if normalized in _SUCCESS_STATUSES:
         return "success"
     if normalized in _WARNING_STATUSES:
@@ -76,11 +79,15 @@ def status_variant(status: str | None) -> str:
 
 
 def status_badge_html(status: str | None, label: str | None = None) -> str:
-    """Return HTML markup for a styled status pill."""
+    """Return HTML markup for a styled status pill with semantic indicator dot."""
     raw_text = label if label is not None else (status or "Unknown")
     display_text = html.escape(raw_text.replace("_", " ").strip() or "Unknown")
     variant = status_variant(status)
-    return f'<span class="edu-badge edu-badge-{variant}">{display_text}</span>'
+    return (
+        f'<span class="edu-badge edu-badge-{variant}">'
+        f'<span class="edu-badge-dot"></span>{display_text}'
+        f"</span>"
+    )
 
 
 def render_badge(status: str | None, label: str | None = None) -> None:

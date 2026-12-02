@@ -1,4 +1,4 @@
-"""Global CSS injection, page headers, and auth status banners."""
+"""Global CSS loader, compact breadcrumb topbar, and auth access gates."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _CSS_PATH = Path(__file__).resolve().parent.parent / "styles" / "main.css"
 
 
 def inject_global_styles() -> None:
-    """Inject the shared EduAgent stylesheet once per page script run."""
+    """Inject the EduAgent SaaS stylesheet."""
     css_text = _CSS_PATH.read_text(encoding="utf-8") if _CSS_PATH.exists() else ""
     if css_text:
         st.markdown(f"<style>{css_text}</style>", unsafe_allow_html=True)
@@ -25,29 +25,35 @@ def render_page_header(
     subtitle: str,
     badge_status: str | None = None,
     badge_label: str | None = None,
+    *,
+    breadcrumb: str = "Workspace",
 ) -> None:
-    """Render a clean SaaS header card with optional status badge."""
+    """Render a compact SaaS topbar with breadcrumb trail, title, subtitle, and status pill."""
     safe_title = html.escape(title)
     safe_subtitle = html.escape(subtitle)
-    badge_html = (
-        status_badge_html(badge_status, label=badge_label) if badge_status or badge_label else ""
+    safe_crumb = html.escape(breadcrumb)
+    badges: list[str] = []
+    if badge_status or badge_label:
+        badges.append(status_badge_html(badge_status, label=badge_label))
+    role = get_role()
+    badges.append(status_badge_html(role.lower(), f"{role} Mode"))
+    badges_html = "".join(badges)
+
+    markup = (
+        '<div class="edu-topbar">'
+        "<div>"
+        f'<div class="edu-breadcrumb">EduAgent &nbsp;/&nbsp; <strong>{safe_crumb}</strong> &nbsp;/&nbsp; {safe_title}</div>'
+        f'<h1 class="edu-h1">{safe_title}</h1>'
+        f'<p class="edu-subtitle">{safe_subtitle}</p>'
+        "</div>"
+        f'<div class="edu-topbar-meta">{badges_html}</div>'
+        "</div>"
     )
-    st.markdown(
-        f"""
-        <div class="edu-page-header">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-            <h1 class="edu-page-title">{safe_title}</h1>
-            <div>{badge_html}</div>
-          </div>
-          <p class="edu-page-subtitle">{safe_subtitle}</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.markdown(markup, unsafe_allow_html=True)
 
 
 def render_auth_banner(require_teacher: bool = False) -> bool:
-    """Show current role/auth notice and return True if page access is permitted."""
+    """Enforce Teacher access gates cleanly while preserving existing student/teacher separation."""
     role = get_role()
     teacher_authed = is_teacher_authenticated()
 
@@ -56,18 +62,18 @@ def render_auth_banner(require_teacher: bool = False) -> bool:
 
     if role != "Teacher":
         st.warning(
-            "Teacher mode is required for this page. Switch the active role to **Teacher** "
-            "and authenticate with a Teacher API key in the sidebar."
+            "Teacher mode is required for this workspace. Switch the active profile role to "
+            "**Teacher** in the bottom-left sidebar and verify your Teacher API Key."
         )
         return False
 
     if not teacher_authed:
         st.info(
-            "Sign in with your **Teacher API Key** in the left sidebar (`GET /api/auth/me`) "
-            "to access protected teacher endpoints."
+            "Verify your **Teacher API Key** in the left sidebar (`GET /api/auth/me`) "
+            "to unlock teacher uploads, approvals, and library management."
         )
         return False
 
-    teacher_name = get_teacher_name() or "Teacher"
-    st.caption(f"Signed in as **{teacher_name}** via verified `X-Teacher-API-Key`.")
+    teacher_name = get_teacher_name() or "Course Instructor"
+    st.caption(f"Verified instructor session: **{teacher_name}**")
     return True

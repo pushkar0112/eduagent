@@ -16,6 +16,7 @@ from frontend.components.header import (
     render_page_header,
 )
 from frontend.components.quiz_components import (
+    extract_a2a_details,
     render_mcq_card,
     render_quiz_review_summary,
     render_study_notes,
@@ -27,6 +28,7 @@ from frontend.components.status_badges import (
 )
 
 __all__ = [
+    "extract_a2a_details",
     "inject_global_styles",
     "metric_card",
     "render_auth_banner",

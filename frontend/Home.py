@@ -21,8 +21,8 @@ from frontend.components import (
 )
 
 st.set_page_config(
-    page_title="EduAgent — AI Study Material & Quiz Platform",
-    page_icon="📘",
+    page_title="EduAgent — AI Learning & Assessment Platform",
+    page_icon=":material/school:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -32,12 +32,8 @@ render_sidebar()
 
 render_page_header(
     title="EduAgent Workspace",
-    subtitle=(
-        "Multi-agent textbook ingestion, RAG retrieval, CrewAI study note & quiz generation, "
-        "A2A verification, and human-in-the-loop teacher approval."
-    ),
-    badge_status=get_role().lower(),
-    badge_label=f"Role: {get_role()}",
+    subtitle="AI-Powered Learning and Assessment Platform grounded in textbook citations and multi-agent verification.",
+    breadcrumb="Overview",
 )
 
 client = get_api_client(allow_teacher_auth=False)
@@ -70,82 +66,121 @@ if api_reachable:
             (
                 "Backend API",
                 str(health_data.get("status", "unknown")).upper(),
-                f"v{health_data.get('version', '?')} ({health_data.get('environment', '?')})",
+                f"v{health_data.get('version', '?')} · {health_data.get('environment', '?')}",
+                "activity",
             ),
             (
                 "Database & Gemini",
                 f"{str(db_check.get('status', 'unknown')).upper()} / {str(gemini_check.get('status', 'unknown')).upper()}",
-                str(gemini_check.get("detail") or db_check.get("detail") or "")[:60],
+                str(gemini_check.get("detail") or db_check.get("detail") or "")[:52],
+                "notes",
             ),
             (
                 "A2A Specialist",
                 str(a2a_check.get("status", "unknown")).upper(),
-                str(a2a_check.get("detail") or cfg_summary.get("a2a_specialist_url") or "")[:60],
+                str(a2a_check.get("detail") or cfg_summary.get("a2a_specialist_url") or "")[:52],
+                "shield",
             ),
             (
-                "n8n & Chroma Collection",
+                "n8n & ChromaDB",
                 n8n_status,
-                f"Collection: {cfg_summary.get('chroma_collection', 'N/A')}",
+                f"Index: {cfg_summary.get('chroma_collection', 'eduagent_materials')}",
+                "documents",
             ),
         ]
     )
 
-st.markdown("### Workspace Workflows")
+st.markdown('<div style="height:0.6rem;"></div>', unsafe_allow_html=True)
 
 col_teacher, col_student = st.columns(2)
 
-with col_teacher:
-    st.markdown(
-        """
-        <div class="edu-card">
-          <h3 style="margin-top:0;">Teacher Authoring &amp; Review</h3>
-          <p style="color:#475569;font-size:0.92rem;">
-            Upload PDF textbook chapters, trigger multi-agent study note &amp; quiz generation,
-            inspect RAG citations and A2A verification results, and submit HITL approval decisions.
-          </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+with col_teacher, st.container(border=True):
+    st.markdown("**Teacher Studio**")
+    st.caption(
+        "Upload PDF chapters, run multi-agent generation, audit RAG citations & A2A verification, "
+        "and approve finalized course materials."
     )
-    st.page_link("pages/1_Dashboard.py", label="Open Operations Dashboard")
-    st.page_link("pages/2_Upload_Documents.py", label="Upload PDF Chapters")
-    st.page_link("pages/6_Teacher_Approvals.py", label="Review Pending Teacher Approvals")
-    st.page_link("pages/8_Document_Library.py", label="Manage Document Library")
+    t1, t2 = st.columns(2)
+    with t1:
+        st.page_link(
+            "pages/1_Dashboard.py",
+            label="Dashboard",
+            icon=":material/space_dashboard:",
+            width="stretch",
+        )
+        st.page_link(
+            "pages/6_Teacher_Approvals.py",
+            label="Teacher Approvals",
+            icon=":material/verified:",
+            width="stretch",
+        )
+    with t2:
+        st.page_link(
+            "pages/2_Upload_Documents.py",
+            label="Upload Documents",
+            icon=":material/upload_file:",
+            width="stretch",
+        )
+        st.page_link(
+            "pages/8_Document_Library.py",
+            label="Document Library",
+            icon=":material/folder_managed:",
+            width="stretch",
+        )
 
-with col_student:
-    st.markdown(
-        """
-        <div class="edu-card">
-          <h3 style="margin-top:0;">Student Learning &amp; Workflow Inspection</h3>
-          <p style="color:#475569;font-size:0.92rem;">
-            Inspect study materials and page-level textbook citations, generate previews,
-            take interactive quizzes, and trace workflow execution stages by Request ID.
-          </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+with col_student, st.container(border=True):
+    st.markdown("**Student Learning & Pipeline Inspection**")
+    st.caption(
+        "Read cited study materials, configure or review quizzes, take interactive exams, "
+        "and trace end-to-end LangGraph & n8n execution stages."
     )
-    st.page_link("pages/3_Study_Materials.py", label="Browse & Generate Study Materials")
-    st.page_link("pages/4_Quiz_Generator.py", label="Generate & Inspect Quizzes")
-    st.page_link("pages/5_Take_Quiz.py", label="Take Interactive Quiz")
-    st.page_link("pages/7_Workflow_Monitor.py", label="Inspect Workflow Monitor")
+    s1, s2 = st.columns(2)
+    with s1:
+        st.page_link(
+            "pages/3_Study_Materials.py",
+            label="Study Materials",
+            icon=":material/menu_book:",
+            width="stretch",
+        )
+        st.page_link(
+            "pages/5_Take_Quiz.py", label="Take Quiz", icon=":material/quiz:", width="stretch"
+        )
+    with s2:
+        st.page_link(
+            "pages/4_Quiz_Generator.py",
+            label="Quiz Generator",
+            icon=":material/auto_awesome:",
+            width="stretch",
+        )
+        st.page_link(
+            "pages/7_Workflow_Monitor.py",
+            label="Workflow Monitor",
+            icon=":material/account_tree:",
+            width="stretch",
+        )
 
-st.markdown("### Authentication & Access Boundary")
-if get_role() == "Teacher" and is_teacher_authenticated():
-    render_badge("verified", "Teacher Session Active")
-    st.write(
-        "Your `X-Teacher-API-Key` is held in Streamlit session state only and verified against "
-        "`GET /api/auth/me`. Switching back to **Student** stops attaching the teacher key to API requests."
-    )
-elif get_role() == "Teacher":
-    render_badge("warning", "Teacher Sign-In Required")
-    st.info(
-        "Enter your Teacher API Key in the left sidebar to unlock document upload, "
-        "library management, generation execution, and teacher approval decisions."
-    )
-else:
-    render_badge("student", "Student Mode Active")
-    st.info(
-        "You are browsing in **Student** mode. Protected teacher endpoints (document library, "
-        "approvals, automation triggers) are hidden and teacher credentials are never sent."
-    )
+with st.container(border=True):
+    c_left, c_right = st.columns([3, 1])
+    with c_left:
+        st.markdown("**Access & Credential Boundary**")
+        if get_role() == "Teacher" and is_teacher_authenticated():
+            st.caption(
+                "Teacher credentials are held strictly in session state (`X-Teacher-API-Key` verified via `GET /api/auth/me`). "
+                "Switching to Student mode immediately stops attaching teacher headers."
+            )
+        elif get_role() == "Teacher":
+            st.caption(
+                "Enter your Teacher API Key in the bottom-left sidebar profile dock to unlock document uploads, "
+                "library management, generation execution, and HITL approvals."
+            )
+        else:
+            st.caption(
+                "Active role is Student: protected teacher endpoints are blocked cleanly and no instructor credentials are transmitted."
+            )
+    with c_right:
+        if get_role() == "Teacher" and is_teacher_authenticated():
+            render_badge("verified", "Teacher Verified")
+        elif get_role() == "Teacher":
+            render_badge("warning", "Sign-In Needed")
+        else:
+            render_badge("student", "Student Active")

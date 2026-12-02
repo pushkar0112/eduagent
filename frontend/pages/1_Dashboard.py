@@ -15,21 +15,24 @@ from frontend.api_client import APIError
 from frontend.auth import get_api_client, get_role, get_tracked_requests, is_teacher_authenticated
 from frontend.components import (
     inject_global_styles,
+    render_badge,
     render_empty_state,
     render_page_header,
     render_sidebar,
     render_stat_row,
 )
+from frontend.components.sidebar import safe_page_link
 
-st.set_page_config(page_title="Dashboard — EduAgent", page_icon="📊", layout="wide")
+st.set_page_config(
+    page_title="Dashboard — EduAgent", page_icon=":material/space_dashboard:", layout="wide"
+)
 inject_global_styles()
 render_sidebar()
 
 render_page_header(
-    title="Dashboard",
-    subtitle="Real-time backend health, uploaded textbooks, pending approvals, and session generation activity.",
-    badge_status=get_role().lower(),
-    badge_label=f"{get_role()} View",
+    title="Good morning, welcome back!",
+    subtitle="Your AI-powered learning workspace.",
+    breadcrumb="Workspace",
 )
 
 public_client = get_api_client(allow_teacher_auth=False)
@@ -60,100 +63,125 @@ if teacher_authed:
 
 tracked = get_tracked_requests()
 
-doc_count_display: str | int = (
-    docs_data.get("total", 0) if docs_data is not None else "Sign in (Teacher)"
-)
+doc_count_display: str | int = docs_data.get("total", 0) if docs_data is not None else "Sign in"
 pending_count_display: str | int = (
-    len(pending_approvals) if pending_approvals is not None else "Sign in (Teacher)"
+    len(pending_approvals) if pending_approvals is not None else "Sign in"
 )
 
 render_stat_row(
     [
-        ("Total Documents", doc_count_display, "From GET /api/documents"),
-        ("Pending Approvals", pending_count_display, "From GET /api/approvals/pending"),
-        ("Session Requests", len(tracked), "Requests tracked in current UI session"),
+        ("Uploaded Documents", doc_count_display, "Live via GET /api/documents", "documents"),
         (
-            "System Health",
-            str(health.get("status", "unknown")).upper() if health else "UNAVAILABLE",
-            f"v{health.get('version', '-')}" if health else "Backend unreachable",
+            "Generated Study Materials",
+            len(tracked),
+            "Tracked this session (no global list API)",
+            "notes",
+        ),
+        ("Generated Quizzes", len(tracked), "Tracked this session (no global list API)", "quiz"),
+        (
+            "Pending Approvals",
+            pending_count_display,
+            "Awaiting HITL via /api/approvals/pending",
+            "approval",
         ),
     ]
 )
 
-st.info(
-    "**Backend Data Scope Note:** Historical database totals across all past runs "
-    "(e.g., all-time generated study materials, approved count, and rejected count) are not shown "
-    "because the backend currently does not expose a global `GET /api/generation` list endpoint. "
-    "Use `Workflow Monitor` with any `request_id` or review active items in `Teacher Approvals`."
-)
+st.markdown('<div style="height:0.55rem;"></div>', unsafe_allow_html=True)
 
-if health:
-    st.markdown("### Component Readiness (`GET /api/health`)")
-    checks = health.get("checks") or {}
-    check_rows = [
-        {
-            "Component": name.upper(),
-            "Status": info.get("status", "unknown"),
-            "Detail": info.get("detail", ""),
-        }
-        for name, info in checks.items()
-    ]
-    st.dataframe(check_rows, use_container_width=True, hide_index=True)
+# Quick Actions Toolbar
+qa_cols = st.columns(5)
+with qa_cols[0]:
+    safe_page_link("pages/2_Upload_Documents.py", label="Upload PDF", icon=":material/upload_file:")
+with qa_cols[1]:
+    safe_page_link(
+        "pages/3_Study_Materials.py", label="Study Materials", icon=":material/menu_book:"
+    )
+with qa_cols[2]:
+    safe_page_link(
+        "pages/4_Quiz_Generator.py", label="Quiz Generator", icon=":material/auto_awesome:"
+    )
+with qa_cols[3]:
+    safe_page_link("pages/5_Take_Quiz.py", label="Take Quiz", icon=":material/quiz:")
+with qa_cols[4]:
+    safe_page_link("pages/6_Teacher_Approvals.py", label="Review Queue", icon=":material/verified:")
 
-col_left, col_right = st.columns(2)
+st.markdown('<div style="height:0.35rem;"></div>', unsafe_allow_html=True)
+
+col_left, col_right = st.columns([3, 2])
 
 with col_left:
-    st.markdown("### Recent Uploaded Documents")
-    if not teacher_authed:
-        render_empty_state(
-            "Teacher Authentication Required",
-            "Switch to Teacher role and authenticate in the sidebar to view GET /api/documents.",
-        )
-    elif not (docs_data and docs_data.get("documents")):
-        render_empty_state(
-            "No Documents Uploaded",
-            "Upload a textbook PDF chapter in Upload Documents to begin.",
-        )
-    else:
-        doc_rows = [
-            {
-                "Filename": d.get("filename"),
-                "Subject": d.get("subject") or "-",
-                "Chapter": d.get("chapter") or "-",
-                "Pages": d.get("page_count"),
-                "Chunks": d.get("chunk_count"),
-                "Status": d.get("status"),
-            }
-            for d in docs_data["documents"][:10]
-        ]
-        st.dataframe(doc_rows, use_container_width=True, hide_index=True)
+    with st.container(border=True):
+        st.markdown("**Recent Document Activity**")
+        if not teacher_authed:
+            render_empty_state(
+                "Teacher Sign-In Required",
+                "Switch to Teacher mode in the sidebar and verify your API key to load GET /api/documents.",
+            )
+        elif not (docs_data and docs_data.get("documents")):
+            render_empty_state(
+                "No Documents Uploaded",
+                "Upload a PDF textbook chapter in Documents to index pages into ChromaDB.",
+            )
+        else:
+            docs = docs_data["documents"][:8]
+            doc_rows = [
+                {
+                    "Document": d.get("filename"),
+                    "Subject": d.get("subject") or "-",
+                    "Pages": d.get("page_count"),
+                    "Chunks": d.get("chunk_count"),
+                    "Status": d.get("status"),
+                }
+                for d in docs
+            ]
+            st.dataframe(doc_rows, width="stretch", hide_index=True)
+
+    with st.container(border=True):
+        st.markdown("**Recent Generation Requests & Learning Activity**")
+        if not tracked:
+            st.caption(
+                "No generation requests launched in this browser session yet. Generate study materials/quizzes "
+                "or open Workflow Monitor with an existing Request ID."
+            )
+        else:
+            st.dataframe(tracked[:10], width="stretch", hide_index=True)
 
 with col_right:
-    st.markdown("### Pending Teacher Approvals")
-    if not teacher_authed:
-        render_empty_state(
-            "Teacher Authentication Required",
-            "Switch to Teacher role and authenticate in the sidebar to inspect pending approvals.",
-        )
-    elif not pending_approvals:
-        render_empty_state(
-            "No Pending Approvals",
-            "Requests waiting at the human_approval interrupt will appear here.",
-        )
-    else:
-        approval_rows = [
-            {
-                "Request ID": item.get("request_id"),
-                "Chapter": item.get("chapter_name"),
-                "Document": item.get("document_name"),
-                "Verdict": item.get("reviewer_verdict") or "-",
-                "Revisions": item.get("revision_count", 0),
-                "Status": item.get("workflow_status"),
-            }
-            for item in pending_approvals[:10]
-        ]
-        st.dataframe(approval_rows, use_container_width=True, hide_index=True)
+    with st.container(border=True):
+        st.markdown("**Pending Teacher Approvals**")
+        if not teacher_authed:
+            render_empty_state(
+                "Teacher Sign-In Required",
+                "Authenticate as Teacher to view active HITL approval interrupts.",
+            )
+        elif not pending_approvals:
+            render_empty_state(
+                "Approval Queue Clear",
+                "No generation runs are currently waiting at human_approval.",
+            )
+        else:
+            for item in pending_approvals[:6]:
+                c_a, c_b = st.columns([3, 1])
+                c_a.markdown(f"**{item.get('chapter_name', 'Untitled')}**")
+                c_a.caption(
+                    f"{item.get('document_name') or ''} · `{str(item.get('request_id'))[:8]}`"
+                )
+                with c_b:
+                    render_badge(item.get("workflow_status"))
 
-if tracked:
-    st.markdown("### Requests Tracked in This Session")
-    st.dataframe(tracked, use_container_width=True, hide_index=True)
+    with st.container(border=True):
+        st.markdown("**Workflow & Infrastructure Readiness**")
+        if health:
+            checks = health.get("checks") or {}
+            check_rows = [
+                {
+                    "Service": name.replace("_", " ").title(),
+                    "State": info.get("status", "unknown"),
+                    "Details": info.get("detail", ""),
+                }
+                for name, info in checks.items()
+            ]
+            st.dataframe(check_rows, width="stretch", hide_index=True)
+        else:
+            st.caption("Backend health telemetry unavailable.")
