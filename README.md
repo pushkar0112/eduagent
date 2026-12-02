@@ -2,7 +2,7 @@
 
 > **Assignment:** Multi-Agent Systems with RAG
 > **Problem statement 2:** Study Material and Quiz Generator
-> **Status:** **Phases 1–7 implemented.** PDF ingestion, page-aware chunking, Gemini embedding integration, persistent ChromaDB, retrieval with citations, insufficient-evidence detection, three collaborating CrewAI agents, LangGraph workflow orchestration with SQLite checkpointing, separate-process A2A Question Verification Specialist, LangGraph Human-in-the-Loop teacher approval (`interrupt()` / `Command(resume=...)`), n8n automation workflow (`eduagent_approved_content_delivery.json`), Gmail SMTP delivery, and Gmail IMAP receipt verification are implemented. See **Section 16 (Limitations)** for the IMAP mailbox-ownership requirement on live Gmail receipt verification. Phase 8 (Streamlit UI) follows next.
+> **Status:** **Phases 1–8 implemented.** PDF ingestion, page-aware chunking, Gemini embedding integration, persistent ChromaDB, retrieval with citations, insufficient-evidence detection, three collaborating CrewAI agents, LangGraph workflow orchestration with SQLite checkpointing, separate-process A2A Question Verification Specialist, LangGraph Human-in-the-Loop teacher approval (`interrupt()` / `Command(resume=...)`), n8n automation workflow (`eduagent_approved_content_delivery.json`), Gmail SMTP delivery, Gmail IMAP receipt verification, and the 8-page Streamlit web frontend (`frontend/`) are implemented. See **Section 17 (Limitations)** for open backend scope items and credential constraints.
 
 EduAgent is an end-to-end educational application in which a teacher uploads a
 course PDF and receives grounded study notes plus MCQ and descriptive questions.
@@ -53,7 +53,7 @@ uncited, and hard to audit. EduAgent addresses this with:
 | Human approval LangGraph interrupt/resume & teacher approval APIs | Phase 6 | **Implemented** |
 | Auditable teacher approval history & rejection terminal states | Phase 6 | **Implemented** |
 | n8n workflow export, approval gate, Gmail SMTP delivery, IMAP receipt verification | Phase 7 | **Implemented (live IMAP receipt requires IMAP credentials matching `EMAIL_TEST_INBOX`)** |
-| Streamlit dashboard (8 pages) | Phase 8 | Planned |
+| Streamlit web frontend (`Home.py` + 8 pages + Docker Compose service) | Phase 8 | **Implemented** |
 | Integration tests and curated evidence | Phase 9 | Planned |
 | Final documentation, diagram, GitHub submission | Phase 10 | Planned |
 
@@ -590,9 +590,27 @@ git grep -nE "(AIza[0-9A-Za-z_-]{20,}|app_password|BEGIN PRIVATE KEY)"
 
 ---
 
-## 16. Limitations (current)
+## 16. Frontend Architecture & Running the UI (Phase 8)
 
-- Phases 1–7 are implemented; the Phase 8 Streamlit UI is not yet built.
+The multi-page **Streamlit** interface in [`frontend/`](frontend/) connects exclusively to the FastAPI backend over HTTP (`API_BASE_URL`).
+
+- **Run via Docker Compose:**
+  ```bash
+  docker compose up -d --build
+  # Open http://localhost:8501
+  ```
+- **Run locally against local FastAPI (`http://localhost:8000`):**
+  ```bash
+  .venv/bin/streamlit run frontend/Home.py --server.port 8501
+  ```
+- **Authentication Boundary:** `TEACHER_API_KEY` is never hardcoded in frontend code or Docker config. Teachers verify credentials interactively in the sidebar against `GET /api/auth/me`; switching to **Student** mode detaches `X-Teacher-API-Key`.
+- Detailed page map, API integration, and test coverage live in [`docs/frontend_architecture.md`](docs/frontend_architecture.md).
+
+---
+
+## 17. Limitations (current)
+
+- **Backend Generation List & Quiz Grading Scope:** The backend does not yet implement a global `GET /api/generation` list endpoint or a persisted `POST /api/quiz/submit` grading endpoint. The Dashboard displays live counts from `GET /api/documents`, `GET /api/approvals/pending`, and session-tracked requests, and `Take Quiz` scores MCQs client-side against backend Answer Keys while showing backend model answers for descriptive items.
 - **Live IMAP Recipient Verification Constraint:** Independent IMAP receipt
   verification requires `IMAP_USERNAME` and `IMAP_PASSWORD` for the **recipient**
   mailbox (`EMAIL_TEST_INBOX`). If `IMAP_USERNAME` monitors a separate sender
@@ -609,6 +627,6 @@ git grep -nE "(AIza[0-9A-Za-z_-]{20,}|app_password|BEGIN PRIVATE KEY)"
 
 ---
 
-## 17. License
+## 18. License
 
 MIT. Sample educational content is original and authored for this assignment.

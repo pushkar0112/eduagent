@@ -85,5 +85,30 @@ services:
       - ./n8n:/files/n8n:ro
     restart: unless-stopped
 
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      - API_BASE_URL=http://api:8000
+      - EDUAGENT_REQUEST_TIMEOUT=60
+      - EDUAGENT_GENERATION_TIMEOUT=600
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - http://localhost:8501/_stcore/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
 volumes:
   n8n_data:
